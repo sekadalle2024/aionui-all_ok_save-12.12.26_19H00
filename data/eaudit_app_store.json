@@ -1,0 +1,339 @@
+{
+  "registrationMode": "cas1",
+  "users": [
+    {
+      "id": "user_admin_ohada",
+      "username": "OHADA",
+      "password": "LEADER00",
+      "nom": "Administrateur",
+      "prenom": "OHADA",
+      "email": "ohada@e-audit.local",
+      "role": "admin",
+      "status": "autorise",
+      "createdAt": 1797086251737,
+      "clientApiKeys": {
+        "e-audit-pro": "EAUDIT-E-AUDIT-PRO-2026",
+        "e-revision": "EAUDIT-E-REVISION-2026",
+        "e-audit-plan": "EAUDIT-E-AUDIT-PLAN-2026",
+        "e-cartographie": "EAUDIT-E-CARTOGRAPHIE-2026",
+        "e-controle": "EAUDIT-E-CONTROLE-2026",
+        "e-data-analyst": "EAUDIT-E-DATA-ANALYST-2026",
+        "e-cia-exam-part1": "EAUDIT-E-CIA-EXAM-PART1-2026",
+        "e-cia-exam-part2": "EAUDIT-E-CIA-EXAM-PART2-2026",
+        "e-cia-exam-part3": "EAUDIT-E-CIA-EXAM-PART3-2026",
+        "e-syscohada-revise": "EAUDIT-E-SYSCOHADA-REVISE-2026",
+        "bibliotheque": "EAUDIT-BIBLIOTHEQUE-2026"
+      },
+      "subscriptions": [
+        {
+          "id": "sub_ohada_e-audit-pro",
+          "softwareId": "e-audit-pro",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-AUDIT-PRO-2026"
+        },
+        {
+          "id": "sub_ohada_e-revision",
+          "softwareId": "e-revision",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-REVISION-2026"
+        },
+        {
+          "id": "sub_ohada_e-audit-plan",
+          "softwareId": "e-audit-plan",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-AUDIT-PLAN-2026"
+        },
+        {
+          "id": "sub_ohada_e-cartographie",
+          "softwareId": "e-cartographie",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CARTOGRAPHIE-2026"
+        },
+        {
+          "id": "sub_ohada_e-controle",
+          "softwareId": "e-controle",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CONTROLE-2026"
+        },
+        {
+          "id": "sub_ohada_e-data-analyst",
+          "softwareId": "e-data-analyst",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-DATA-ANALYST-2026"
+        },
+        {
+          "id": "sub_ohada_e-cia-exam-part1",
+          "softwareId": "e-cia-exam-part1",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART1-2026"
+        },
+        {
+          "id": "sub_ohada_e-cia-exam-part2",
+          "softwareId": "e-cia-exam-part2",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART2-2026"
+        },
+        {
+          "id": "sub_ohada_e-cia-exam-part3",
+          "softwareId": "e-cia-exam-part3",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART3-2026"
+        },
+        {
+          "id": "sub_ohada_e-syscohada-revise",
+          "softwareId": "e-syscohada-revise",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-SYSCOHADA-REVISE-2026"
+        },
+        {
+          "id": "sub_ohada_bibliotheque",
+          "softwareId": "bibliotheque",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-BIBLIOTHEQUE-2026"
+        }
+      ],
+      "customWorkflows": [],
+      "sequentialWorkflows": [],
+      "agentSettings": {
+        "intelligent": {
+          "systemPrompt": "Assistant audit OHADA orienté scénarios et RAG",
+          "apiKeyStatus": "actif",
+          "allowedScenarioIds": [
+            "scenario_1",
+            "scenario_2",
+            "scenario_3"
+          ],
+          "allowedScenarioWorkflowIds": [
+            "wf_scenario_default"
+          ]
+        }
+      }
+    },
+    {
+      "id": "user_admin_oha",
+      "username": "AUDIT",
+      "password": "admin",
+      "nom": "Administrateur",
+      "prenom": "E-audit",
+      "email": "admin@e-audit.local",
+      "role": "admin",
+      "status": "autorise",
+      "createdAt": 1797086251737,
+      "clientApiKeys": {
+        "e-audit-pro": "EAUDIT-E-AUDIT-PRO-2026",
+        "e-revision": "EAUDIT-E-REVISION-2026",
+        "e-audit-plan": "EAUDIT-E-AUDIT-PLAN-2026",
+        "e-cartographie": "EAUDIT-E-CARTOGRAPHIE-2026",
+        "e-controle": "EAUDIT-E-CONTROLE-2026",
+        "e-data-analyst": "EAUDIT-E-DATA-ANALYST-2026",
+        "e-cia-exam-part1": "EAUDIT-E-CIA-EXAM-PART1-2026",
+        "e-cia-exam-part2": "EAUDIT-E-CIA-EXAM-PART2-2026",
+        "e-cia-exam-part3": "EAUDIT-E-CIA-EXAM-PART3-2026",
+        "e-syscohada-revise": "EAUDIT-E-SYSCOHADA-REVISE-2026",
+        "bibliotheque": "EAUDIT-BIBLIOTHEQUE-2026"
+      },
+      "subscriptions": [
+        {
+          "id": "sub_admin_e-audit-pro",
+          "softwareId": "e-audit-pro",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-AUDIT-PRO-2026"
+        },
+        {
+          "id": "sub_admin_e-revision",
+          "softwareId": "e-revision",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-REVISION-2026"
+        },
+        {
+          "id": "sub_admin_e-audit-plan",
+          "softwareId": "e-audit-plan",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-AUDIT-PLAN-2026"
+        },
+        {
+          "id": "sub_admin_e-cartographie",
+          "softwareId": "e-cartographie",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CARTOGRAPHIE-2026"
+        },
+        {
+          "id": "sub_admin_e-controle",
+          "softwareId": "e-controle",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CONTROLE-2026"
+        },
+        {
+          "id": "sub_admin_e-data-analyst",
+          "softwareId": "e-data-analyst",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-DATA-ANALYST-2026"
+        },
+        {
+          "id": "sub_admin_e-cia-exam-part1",
+          "softwareId": "e-cia-exam-part1",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART1-2026"
+        },
+        {
+          "id": "sub_admin_e-cia-exam-part2",
+          "softwareId": "e-cia-exam-part2",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART2-2026"
+        },
+        {
+          "id": "sub_admin_e-cia-exam-part3",
+          "softwareId": "e-cia-exam-part3",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART3-2026"
+        },
+        {
+          "id": "sub_admin_e-syscohada-revise",
+          "softwareId": "e-syscohada-revise",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-SYSCOHADA-REVISE-2026"
+        },
+        {
+          "id": "sub_admin_bibliotheque",
+          "softwareId": "bibliotheque",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-BIBLIOTHEQUE-2026"
+        }
+      ],
+      "customWorkflows": [],
+      "sequentialWorkflows": []
+    },
+    {
+      "id": "user_demo_client",
+      "username": "demo",
+      "password": "demo",
+      "nom": "Démo",
+      "prenom": "Auditeur",
+      "email": "demo@e-audit.local",
+      "role": "user",
+      "status": "autorise",
+      "createdAt": 1797086251737,
+      "clientApiKeys": {
+        "e-audit-pro": "EAUDIT-E-AUDIT-PRO-2026",
+        "e-revision": "EAUDIT-E-REVISION-2026",
+        "e-audit-plan": "EAUDIT-E-AUDIT-PLAN-2026",
+        "e-cartographie": "EAUDIT-E-CARTOGRAPHIE-2026",
+        "e-controle": "EAUDIT-E-CONTROLE-2026",
+        "e-data-analyst": "EAUDIT-E-DATA-ANALYST-2026",
+        "e-cia-exam-part1": "EAUDIT-E-CIA-EXAM-PART1-2026",
+        "e-cia-exam-part2": "EAUDIT-E-CIA-EXAM-PART2-2026",
+        "e-cia-exam-part3": "EAUDIT-E-CIA-EXAM-PART3-2026",
+        "e-syscohada-revise": "EAUDIT-E-SYSCOHADA-REVISE-2026",
+        "bibliotheque": "EAUDIT-BIBLIOTHEQUE-2026"
+      },
+      "subscriptions": [
+        {
+          "id": "sub_demo_e-audit-pro",
+          "softwareId": "e-audit-pro",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-AUDIT-PRO-2026"
+        },
+        {
+          "id": "sub_demo_e-revision",
+          "softwareId": "e-revision",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-REVISION-2026"
+        },
+        {
+          "id": "sub_demo_e-audit-plan",
+          "softwareId": "e-audit-plan",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-AUDIT-PLAN-2026"
+        },
+        {
+          "id": "sub_demo_e-cartographie",
+          "softwareId": "e-cartographie",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CARTOGRAPHIE-2026"
+        },
+        {
+          "id": "sub_demo_e-controle",
+          "softwareId": "e-controle",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CONTROLE-2026"
+        },
+        {
+          "id": "sub_demo_e-data-analyst",
+          "softwareId": "e-data-analyst",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-DATA-ANALYST-2026"
+        },
+        {
+          "id": "sub_demo_e-cia-exam-part1",
+          "softwareId": "e-cia-exam-part1",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART1-2026"
+        },
+        {
+          "id": "sub_demo_e-cia-exam-part2",
+          "softwareId": "e-cia-exam-part2",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART2-2026"
+        },
+        {
+          "id": "sub_demo_e-cia-exam-part3",
+          "softwareId": "e-cia-exam-part3",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-CIA-EXAM-PART3-2026"
+        },
+        {
+          "id": "sub_demo_e-syscohada-revise",
+          "softwareId": "e-syscohada-revise",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-E-SYSCOHADA-REVISE-2026"
+        },
+        {
+          "id": "sub_demo_bibliotheque",
+          "softwareId": "bibliotheque",
+          "debutAbonnement": "2026-01-01",
+          "finAbonnement": "2027-12-31",
+          "apiKey": "EAUDIT-BIBLIOTHEQUE-2026"
+        }
+      ],
+      "customWorkflows": [],
+      "sequentialWorkflows": []
+    }
+  ],
+  "conversations": [],
+  "messages": [],
+  "shares": [],
+  "sharedFolders": [],
+  "onboardingRouting": null
+}

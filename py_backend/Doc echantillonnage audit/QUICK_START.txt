@@ -1,0 +1,48 @@
+═══════════════════════════════════════════════════════════
+  QUICK START - Fichiers Test Échantillonnage Audit
+═══════════════════════════════════════════════════════════
+
+🚀 GÉNÉRATION AUTOMATIQUE (Recommandé)
+───────────────────────────────────────────────────────────
+.\generer-tous-fichiers-test.ps1
+
+✅ Génère les 6 fichiers Excel en une seule commande
+
+
+📊 FICHIERS GÉNÉRÉS
+───────────────────────────────────────────────────────────
+1. test_echantillonnage_20_lignes.xlsx
+2. test_echantillonnage_systematique_40_lignes.xlsx
+3. test_echantillonnage_monetaire_mus_40_lignes.xlsx
+4. test_echantillonnage_stratifie_40_lignes.xlsx
+5. test_echantillonnage_enregistrements_fixes_40_lignes.xlsx
+6. test_calculer_taille_echantillon_populations.xlsx
+
+
+🎯 MÉTHODES TESTÉES
+───────────────────────────────────────────────────────────
+Aléatoire Simple  → method: "random"
+Systématique      → method: "systematic"
+MUS Monétaire     → method: "monetary"
+Stratifié         → method: "stratified"
+Fixes             → method: "fixed"
+Calculer Taille   → endpoint: /calculate-size
+
+
+🧪 TEST BACKEND
+───────────────────────────────────────────────────────────
+1. Démarrer: python py_backend/main.py
+2. URL: http://localhost:5000/echantillonnage/sample
+3. Tester avec curl ou Postman
+
+
+📚 DOCUMENTATION
+───────────────────────────────────────────────────────────
+Guide complet: GUIDE_COMPLET_FICHIERS_TEST.md
+Index: 00_INDEX_FICHIERS_TEST_10_JUILLET_2026.md
+Synthèse: SYNTHESE_VISUELLE_FICHIERS_TEST_10_JUILLET_2026.txt
+
+
+═══════════════════════════════════════════════════════════
+Date: 10 Juillet 2026
+═══════════════════════════════════════════════════════════

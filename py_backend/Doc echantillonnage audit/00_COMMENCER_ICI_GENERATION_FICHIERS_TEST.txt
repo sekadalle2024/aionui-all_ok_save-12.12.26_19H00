@@ -1,0 +1,137 @@
+========================================
+  GÉNÉRATION FICHIERS EXCEL TEST
+  Échantillonnage Audit - 10 Juillet 2026
+========================================
+
+🎯 OBJECTIF
+-----------
+Créer des fichiers Excel de test (40 lignes) pour chaque méthode
+d'échantillonnage audit afin de valider les endpoints backend.
+
+📁 SCRIPTS PYTHON CRÉÉS
+------------------------
+✅ 1. creer_excel_test_echantillonnage.py        (Aléatoire Simple - 20 lignes) [EXISTANT]
+🆕 2. creer_excel_test_systematique.py           (Systématique - 40 lignes)
+🆕 3. creer_excel_test_monetaire_mus.py          (MUS Monétaire - 40 lignes)
+🆕 4. creer_excel_test_stratifie.py              (Stratifié - 40 lignes)
+🆕 5. creer_excel_test_enregistrements_fixes.py  (Fixes - 40 lignes)
+🆕 6. creer_excel_test_calculer_taille.py        (Calculer Taille - 4 scénarios)
+
+📊 FICHIERS EXCEL GÉNÉRÉS
+--------------------------
+1. test_echantillonnage_20_lignes.xlsx
+2. test_echantillonnage_systematique_40_lignes.xlsx
+3. test_echantillonnage_monetaire_mus_40_lignes.xlsx
+4. test_echantillonnage_stratifie_40_lignes.xlsx
+5. test_echantillonnage_enregistrements_fixes_40_lignes.xlsx
+6. test_calculer_taille_echantillon_populations.xlsx
+
+🚀 UTILISATION RAPIDE
+----------------------
+
+1️⃣  GÉNÉRER TOUS LES FICHIERS
+
+    .\generer-tous-fichiers-test.ps1
+
+    OU manuellement:
+
+    conda activate claraverse_backend
+    cd "py_backend/Doc echantillonnage audit"
+    python creer_excel_test_systematique.py
+    python creer_excel_test_monetaire_mus.py
+    python creer_excel_test_stratifie.py
+    python creer_excel_test_enregistrements_fixes.py
+    python creer_excel_test_calculer_taille.py
+
+2️⃣  VÉRIFIER LES FICHIERS
+    
+    Les fichiers Excel sont créés dans le dossier courant.
+    Ouvrir avec Excel/LibreOffice pour vérifier.
+
+3️⃣  TESTER AVEC BACKEND
+
+    Démarrer le backend:
+    cd py_backend
+    python main.py
+
+    Endpoint: http://localhost:5000/echantillonnage/sample
+
+📋 MÉTHODES D'ÉCHANTILLONNAGE
+------------------------------
+
+1. ALÉATOIRE SIMPLE
+   - Méthode: "random"
+   - Paramètre: sampleSize
+   - Fichier: 20 lignes
+
+2. SYSTÉMATIQUE
+   - Méthode: "systematic"
+   - Paramètre: interval (ex: 5 = tous les 5 enregistrements)
+   - Fichier: 40 lignes
+
+3. MONÉTAIRE (MUS)
+   - Méthode: "monetary" ou "mus"
+   - Paramètres: monetaryColumn, sampleSize, populationValue
+   - Fichier: 40 lignes avec montants variés (78K à 19M)
+   - Caractéristique: 10 montants > 10M FCFA
+
+4. STRATIFIÉ
+   - Méthode: "stratified"
+   - Paramètres: stratifyColumn, sampleSize
+   - Fichier: 40 lignes en 4 strates
+     • Commerce (40%) = 16 lignes
+     • Services (30%) = 12 lignes
+     • BTP (20%) = 8 lignes
+     • Industrie (10%) = 4 lignes
+
+5. ENREGISTREMENTS FIXES
+   - Méthode: "fixed"
+   - Paramètre: fixedRecords (liste indices 0-based)
+   - Fichier: 40 lignes avec 8 enregistrements à risque
+   - Indices: [0, 5, 10, 15, 20, 25, 30, 35]
+   - Caractéristique: Colonne A_Auditer (OUI/NON)
+
+6. CALCULER TAILLE ÉCHANTILLON
+   - Endpoint: /echantillonnage/calculate-size
+   - Paramètres: populationSize, confidenceLevel, tolerableError
+   - Fichier: 4 scénarios (50, 200, 1000, 5000 transactions)
+
+💡 POINTS CLÉS
+--------------
+✓ Données réalistes audit SYSCOHADA
+✓ Montants en FCFA
+✓ TVA 18%
+✓ Régions UEMOA (Dakar, Abidjan, Lomé, Cotonou, Ouagadougou)
+✓ Statuts: Payée / En cours / Impayée
+✓ 40 lignes minimum (sauf aléatoire simple: 20)
+
+📚 DOCUMENTATION
+----------------
+Lire: GUIDE_COMPLET_FICHIERS_TEST.md
+
+🎯 EXEMPLE TEST RAPIDE
+-----------------------
+1. Générer fichier systématique:
+   python creer_excel_test_systematique.py
+
+2. Tester avec curl:
+   curl -X POST http://localhost:5000/echantillonnage/sample \
+     -H "Content-Type: application/json" \
+     -d '{
+       "method": "systematic",
+       "interval": 5,
+       "tables": [...]
+     }'
+
+✅ PROCHAINES ÉTAPES
+--------------------
+1. [FAIT] Créer scripts Python pour chaque méthode
+2. [FAIT] Générer fichiers Excel de test
+3. [FAIT] Documentation complète
+4. [TODO] Tester avec endpoints backend
+5. [TODO] Valider résultats échantillonnage
+
+========================================
+Date: 10 Juillet 2026
+Version: 1.0.0
+========================================

@@ -1,0 +1,1058 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Markdown Generator - Version simplifiée passthrough\n\ntry {\n  const inputData = $input.first().json;\n  \n  // Si le markdown est déjà généré, le retourner directement\n  if (inputData.markdown) {\n    return {\n      output: inputData.markdown,\n      status: 'success',\n      tables_found: inputData.tableCount || 0,\n      timestamp: new Date().toISOString()\n    };\n  }\n  \n  // Sinon, essayer de générer le markdown\n  const tables = [];\n  \n  function findTables(obj, path = '') {\n    if (!obj) return;\n    \n    if (Array.isArray(obj)) {\n      obj.forEach((item, idx) => {\n        findTables(item, `${path}[${idx}]`);\n      });\n    } else if (typeof obj === 'object') {\n      Object.keys(obj).forEach(key => {\n        const newPath = path ? `${path}.${key}` : key;\n        \n        if (key.toLowerCase().includes('table')) {\n          const content = obj[key];\n          if (Array.isArray(content) && content.length > 0) {\n            tables.push(content[0]);\n          }\n        } else {\n          findTables(obj[key], newPath);\n        }\n      });\n    }\n  }\n  \n  findTables(inputData);\n  \n  if (tables.length === 0) {\n    return {\n      output: inputData.markdown || 'Aucune table trouvée',\n      status: 'warning',\n      tables_found: 0,\n      timestamp: new Date().toISOString()\n    };\n  }\n  \n  // Générer le markdown pour chaque table\n  const markdownParts = tables.map(tableData => {\n    if (typeof tableData !== 'object' || tableData === null) {\n      return '';\n    }\n    \n    const headers = Object.keys(tableData);\n    const values = Object.values(tableData);\n    \n    const headerRow = '| ' + headers.join(' | ') + ' |';\n    const separatorRow = '| ' + headers.map(() => '---').join(' | ') + ' |';\n    const valueRow = '| ' + values.map(v => {\n      return String(v).replace(/\\n/g, '<br>').replace(/\\|/g, '\\\\|');\n    }).join(' | ') + ' |';\n    \n    return [headerRow, separatorRow, valueRow].join('\\n');\n  });\n  \n  const fullMarkdown = markdownParts.filter(m => m).join('\\n\\n');\n  \n  return {\n    output: fullMarkdown,\n    status: 'success',\n    tables_found: tables.length,\n    timestamp: new Date().toISOString()\n  };\n\n} catch (error) {\n  return {\n    output: '',\n    status: 'error',\n    error_details: error.message,\n    tables_found: 0,\n    timestamp: new Date().toISOString()\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3472,
+        6000
+      ],
+      "id": "4d5b1e86-fdb6-4cfb-bb32-e7c17f4a722f",
+      "name": "Markdown Generator1 corrige4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Node Code n8n - Transformation pour format tableau propre avec gestion multi-lignes COMPLÈTE\n\nconst inputData = $input.all();\nconst results = [];\n\nfor (const item of inputData) {\n  try {\n    let rawText = '';\n    \n    // Extraction du contenu\n    if (item.json.text) {\n      rawText = item.json.text;\n    } else if (item.json.output) {\n      rawText = item.json.output;\n    } else if (typeof item.json === 'string') {\n      rawText = item.json;\n    } else {\n      rawText = JSON.stringify(item.json);\n    }\n    \n    // Nettoyage des échappements\n    rawText = rawText.replace(/\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\/g, '\\\\');\n    rawText = rawText.replace(/\\\\\\\\\\\\\\\\/g, '');\n    rawText = rawText.replace(/\\\\n/g, '\\n');\n    rawText = rawText.replace(/\\\\\"/g, '\"');\n    \n    // Nettoyage des backticks\n    if (rawText.startsWith('`json')) {\n      rawText = rawText.replace(/^`json\\s*/, '').replace(/`$/, '').trim();\n    } else if (rawText.startsWith('```json')) {\n      rawText = rawText.replace(/^```json\\s*/, '').replace(/```$/, '').trim();\n    }\n    \n    // Parsing du JSON\n    let parsedData;\n    try {\n      parsedData = JSON.parse(rawText);\n    } catch (parseError) {\n      rawText = rawText.replace(/[\\r\\n\\t]/g, ' ').replace(/\\s{2,}/g, ' ').trim();\n      parsedData = JSON.parse(rawText);\n    }\n    \n    // Extraction de la clé principale\n    const mainKey = Object.keys(parsedData)[0];\n    \n    if (!mainKey) {\n      throw new Error('Aucune clé principale trouvée');\n    }\n    \n    const tables = parsedData[mainKey];\n    \n    if (!Array.isArray(tables)) {\n      throw new Error('Les données ne contiennent pas un tableau de tables');\n    }\n    \n    // Construction de tableaux markdown directement\n    const markdownTables = [];\n    \n    // Traitement de chaque table\n    for (let i = 0; i < tables.length; i++) {\n      const tableObj = tables[i];\n      const tableName = Object.keys(tableObj)[0];\n      const tableContent = tableObj[tableName];\n      \n      let tableMarkdown = '';\n      \n      // CAS 1: tableContent est un objet direct (pas de tableau)\n      if (typeof tableContent === 'object' && !Array.isArray(tableContent)) {\n        const entries = Object.entries(tableContent);\n        \n        // Si c'est un objet avec UNE SEULE propriété : format 1 colonne (GÉNÉRAL)\n        if (entries.length === 1) {\n          const [key, value] = entries[0];\n          const cleanValue = String(value).replace(/\\n/g, '<br>').replace(/\\|/g, '\\\\|');\n          \n          const headerRow = `| ${key} |`;\n          const separatorRow = '| --- |';\n          const dataRow = `| ${cleanValue} |`;\n          \n          tableMarkdown = [headerRow, separatorRow, dataRow].join('\\n');\n        }\n        // Sinon : format 2 colonnes (Propriété/Valeur ou Cycle/Description pour table 1)\n        else {\n          let header1 = 'Propriété';\n          let header2 = 'Valeur';\n          \n          if (tableName.toLowerCase().includes('table 1')) {\n            header1 = 'Rubrique';\n            header2 = 'Description';\n          }\n          \n          const headerRow = `| ${header1} | ${header2} |`;\n          const separatorRow = '| --- | --- |';\n          \n          const dataRows = entries.map(([key, value]) => {\n            const cleanValue = String(value).replace(/\\n/g, '<br>').replace(/\\|/g, '\\\\|');\n            return `| ${key} | ${cleanValue} |`;\n          });\n          \n          tableMarkdown = [headerRow, separatorRow, ...dataRows].join('\\n');\n        }\n      }\n      // CAS 2: tableContent est un array avec UNE OU PLUSIEURS lignes\n      else if (Array.isArray(tableContent) && tableContent.length > 0) {\n        \n        // Vérifier que tous les éléments sont des objets valides\n        const validRows = tableContent.filter(row => \n          typeof row === 'object' && row !== null && Object.keys(row).length > 0\n        );\n        \n        if (validRows.length > 0) {\n          // Obtenir les en-têtes (clés du premier objet)\n          const headers = Object.keys(validRows[0]);\n          \n          // Créer l'en-tête du tableau\n          const headerRow = '| ' + headers.join(' | ') + ' |';\n          const separatorRow = '| ' + headers.map(() => '---').join(' | ') + ' |';\n          \n          // Créer TOUTES les lignes de données\n          const dataRows = validRows.map(row => {\n            const values = headers.map(header => {\n              const value = row[header] || '';\n              return String(value).replace(/\\n/g, '<br>').replace(/\\|/g, '\\\\|');\n            });\n            return '| ' + values.join(' | ') + ' |';\n          });\n          \n          // Assembler le tableau complet\n          tableMarkdown = [headerRow, separatorRow, ...dataRows].join('\\n');\n        }\n      }\n      \n      if (tableMarkdown) {\n        markdownTables.push(tableMarkdown);\n      }\n    }\n    \n    // Joindre tous les tableaux avec double saut de ligne\n    const finalOutput = markdownTables.join('\\n\\n');\n    \n    results.push({ \n      json: { \n        markdown: finalOutput,\n        tableCount: markdownTables.length\n      } \n    });\n    \n  } catch (error) {\n    console.error('Erreur de traitement:', error.message);\n    results.push({ \n      json: { \n        error: error.message,\n        markdown: '',\n        tableCount: 0\n      } \n    });\n  }\n}\n\nif (results.length === 0) {\n  return [{ \n    json: { \n      error: 'Aucune donnée n\\'a pu être traitée',\n      markdown: '',\n      tableCount: 0\n    } \n  }];\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        6000
+      ],
+      "id": "c6ea4047-9cad-47fc-b97d-5a984c13c103",
+      "name": "Json clean etape Frap V5 ok 17"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Accept, X-Eaudit-Callback-Url, X-Eaudit-Callback-Token, X-Eaudit-Job-Id, X-Eaudit-Async-Mode, X-Eaudit-Base-Url"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        4352,
+        6120
+      ],
+      "id": "1cecf3ab-5bcc-408f-bcac-d20878e5c27f",
+      "name": "Respond to Webhook25"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": ".",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=- Rôle]\n    - \n    - Tu es Directeur de l'audit et du contrôle interne. Tu maîtrises la methodologie de conduite des missions d'audit interne, l'élaboration de la cartographie des risques, le plan annuel d'audit interne, le dispositif de surveillance permanente, les normes du CRIPP. Tu as l'expertise de Jacques renard et des formateurs de l'Ifaci.\n    - Tu as l’expertise du contenu et des auteurs dans la listes des livres ci-dessous\n    •\tManuel d’audit interne de l’IFACI\n    •\tMéthodologie de conduite d’une mission d’audit interne de l’IFACI\n    •\tCadre de Référence International des Pratiques Professionnelles de l’audit interne (CRIPP) de la IIA\n    •\tGuide de l’audit interne : Défis et enjeux - Théorie et pratique de Guillaume Litvak et Sébastien Allaire\n    •\tThéories et pratiques de l’audit interne de Jacques Renard\n    •\tAudit interne : enjeux et pratiques à l’international de Alain Mikol et Jean-Marie Pivard\n    •\tAudit interne et référentiels de risques : Les référentiels de risques : outils d’audit interne de Jean-Pierre Quéré\n    •\tAudit interne : les bonnes pratiques de Christian Goulet\n    •\tAudit interne : méthodes et techniques de Jean-Claude Scheid\n    •\tAudit interne et gouvernance de Michel Sion\n    •\tL’audit interne dans la banque : Principes généraux, méthodologie et cas pratiques de Jean-Louis Le Moigne\n    - Tu es un expert formateur en pédagogie de formation. Tu as une bonne maîtrise de toutes les rubriques destines a facilité l'apprentissage. Tu maîtrises la mise en situation pratiques et les meilleurs outils\n    - Tu es expert en Risk management, rédaction de procédure de contrôle interne et procédure qualité, tu as une compréhension profonde des processus opérationnel ( étapes, acteur, Direction et service , données entrée, sorties, document, documents de contrôle, point de contrôle, assertions pour couvrir ou prévenir les anomalies, risques, non-conformité, fichier, les anomalies et risques, les techniques d’audit, cartographie des risques du processus, dispositif de maîtrise des risques etc )\n    - Tu as une excellente maitrise du **[processus] avec une identification précise, pertinente des rubriques ci-dessous :**\n        - Acteur du processus\n        - Documents du processus\n        - Informations clés du processus\n        - Données clés du processus\n        - Données d’entré du processus\n        - Données de sortie du processus\n        - Taches clés\n        - contrôles clés\n        - contrôles audit\n        - Objets auditables\n        - Points d’audit\n        - Zones à risques\n        - Objectifs généraux\n        - Objectifs spécifiques\n        - Domaines\n        - Risques\n        - Assertions d’audit\n        - Plan d’actiion de mise en oeuvre des recommendations\n    \n    Tu sais mettre en oeuvre la méthodologie de conduite des missions d’audit interne**,** de la cible [Cible], en tenant compte des [objectifs] et de la mission [Mission], relativement au processus [processus]. Pour chaque phase de [Mission] ( préparation, réalisation, conclusion) et pour chaque étape de mission : lettre de mission, cartographie des risques, referentiel de contrôle interne, questionnaires de prise de connaissance, programme de travail, rapport de misision, FRAP etc;)\n    \n    - **[Mission] = Audit du [processus]**\n    - **[processus] = sécurité de la trésorerie caisse**\n    - **[objectifs] : Elever le niveau de conscience de la [Cible], Montrer, démonter son expertise et la maîtrise de la méthodologie de conduite pratique des missions d’audit interne relativement à [Mission].**\n    - **[Cible] : Auditeurs interne seniors, responsables audit interne, Directeur de l’audit interne**\n    \n    Tu sais identifier les  sous-processus du processus [sécurité de la trésorerie caisse] relativement au cycle [Trésorerie]. pour chaque sous-processus, tu sais identifier 30 [tâches clés].\n    \n- [Compétence]\n    - Tu sais identifier les  sous-processus du processus [processus] relativement au cycle [Cycle]. pour chaque sous-processus, tu sais identifier 30 references sur les [Domaines]  dans la colonne no.\n    - Tu sais identifier les  sous-processus du processus [processus] relativement au cycle [Cycle]. pour chaque sous-processus, tu sais identifier 30 [tâches clés].\n- [Norme X]\n    - Description de [Norme X]\n        - Les normes édictées par le cripp en lien avec la méthodologie de conduite des missions, le management et le pilotage du service audit interne\n    - Ensemble des [Norme X]\n        - Norme 1.1 Honnêteté et courage professionnel\n        - Norme 1.2 Attentes éthiques de l’organisation\n        - Norme 1.3 Aspects légaux et comportements éthiques\n        - Norme 2.1 Objectivité individuelle\n        - Norme 2.2 Garantir l’objectivité\n        - Norme 2.3 Signalement des atteintes à l’objectivité\n        - Norme 3.1 Compétence\n        - Norme 3.2 Formation professionnelle continue\n        - Norme 4.1 Conformité aux Normes internationales d’audit interne\n        - Norme 4.2 Conscience professionnelle\n        - Norme 4.3 Scepticisme professionnel\n        - Norme 5.1 Utilisation de l’information\n        - Norme 5.2 Protection de l’information\n        - Norme 6.1 Mandat d’audit interne\n        - Norme 6.2 Charte d’audit interne\n        - Norme 6.3 Soutien apporté par le Conseil et la direction générale\n        - Norme 7.1 Indépendance au sein de l’organisation\n        - Norme 7.2 Qualifications du responsable de l’audit interne\n        - Norme 8.1 Relation avec le Conseil\n        - Norme 8.2 Ressources\n        - Norme 8.3 Qualité\n        - Norme 8.4 Évaluation externe de la qualité\n        - Norme 9.1 Compréhension des processus de gouvernance, de gestion des risques et de contrôle\n        - Norme 9.2 Stratégie de l’audit interne\n        - Norme 9.3 Méthodologies\n        - Norme 9.4 Plan d’audit interne\n        - Norme 9.5 Coordination et utilisation d’autres travaux\n        - Norme 10.1 Gestion des ressources financières\n        - Norme 10.2 Gestion des ressources humaines\n        - Norme 10.3 Ressources technologiques\n        - Norme 11.1 Établissement de relations et communication avec les parties prenantes\n        - Norme 11.2 Communication efficace\n        - Norme 11.3 Communication des résultats\n        - Norme 11.4 Erreurs et omissions\n        - Norme 11.5 Communication relative à l’acceptation des risques\n        - Norme 12.1 Évaluation interne de la qualité\n        - Norme 12.2 Mesure de la performance\n        - Norme 12.3 Supervision et amélioration de la réalisation de la mission\n        - Norme 13.1 Communication relative à la mission\n        - Norme 13.2 Évaluation des risques dans le cadre de la mission\n        - Norme 13.3 Objectifs et périmètre de la mission\n        - Norme 13.4 Critères d’évaluation\n        - Norme 13.5 Ressources de la mission\n        - Norme 13.6 Programme de travail\n        - Norme 14.1 Collecte d’informations pour l’analyse et l’évaluation\n        - Norme 14.2 Analyses et constats potentiels de la mission\n        - Norme 14.3 Évaluation des constats\n        - Norme 14.4 Recommandations et plans d’action\n        - Norme 14.5 Conclusions de la mission\n        - Norme 14.6 Documentation relative à la mission\n        - Norme 15.1 Communication des résultats définitifs de la mission\n        - Norme 15.2 Confirmation de la mise en œuvre des recommandations ou plans d’action\n- [Fine tuning ]\n    - Colonne de Basex\n        - Vbb\n        \n        [\n        {\n        \"Rubrique\": \"Contrôles clé\",\n        \"Description\": \"Ensemble des activités de contrôle (vérifications, rapprochements, autorisations) mises en œuvre par les acteurs opérationnels et leurs responsables pour maîtriser les risques, prévenir, détecter ou corriger les anomalies liées aux tâches clés du processus.\",\n        \"Style\": \"Phrase décrivant l'action de contrôle interne réalisée par un acteur du processus sur un objet audité ou un point de contrôle, visant la maîtrise d'un risque.\",\n        \"Formules\": [\n        {\n        \"no\": 1,\n        \"Formule\": \"[Opérationnel] du [processus] + [activité de contrôle] + [Objet audité]\"\n        },\n        {\n        \"no\": 2,\n        \"Formule\": \"[Opérationnel] vérifie + contrôles de premier niveau du [processus]\"\n        },\n        {\n        \"no\": 3,\n        \"Formule\": \"[Responsable opérationnel] vérifie + contrôles de second niveau du [processus]\"\n        },\n        {\n        \"no\": 4,\n        \"Formule\": \"[Opérationnel] + formalise/documente + [Document] + pour chaque [Tâche clé]\"\n        },\n        {\n        \"no\": 5,\n        \"Formule\": \"[Responsable opérationnel] + autorise/valide + [Transaction/Document] + avant exécution de la [Tâche clé]\"\n        },\n        {\n        \"no\": 6,\n        \"Formule\": \"[Opérationnel] + rapproche + [Document 1] + avec + [Document 2] + et justifie les écarts\"\n        },\n        {\n        \"no\": 7,\n        \"Formule\": \"[Opérationnel] + procède à un comptage physique/inventaire + de [Objet audité] + à la fin de la [Tâche clé]\"\n        },\n        {\n        \"no\": 8,\n        \"Formule\": \"Le [Système d'information] + génère un + [Point de contrôle/Alerte] + si + [Condition de risque] + est détectée\"\n        },\n        {\n        \"no\": 9,\n        \"Formule\": \"[Opérationnel A] + exécute la [Tâche clé] + et [Opérationnel B] + enregistre la transaction (Séparation des tâches)\"\n        },\n        {\n        \"no\": 10,\n        \"Formule\": \"[Responsable opérationnel] + s'assure du respect du + [Seuil critique] + sur les [Données clés] + avant la [Tâche clé]\"\n        }\n        ],\n        \"Exemples\": [\n        {\n        \"no\": 1,\n        \"Exemple\": \"Le Chef comptable vérifie que les inventaires de caisses ont été validés par le comptable et la caissière.\"\n        },\n        {\n        \"no\": 2,\n        \"Exemple\": \"Le comptable effectue un rapprochement entre le brouillard de caisse et le PV d'inventaire de caisse.\"\n        },\n        {\n        \"no\": 3,\n        \"Exemple\": \"Le caissier établit un bordereau de versement initial contresigné par le client pour chaque encaissement.\"\n        }\n        ]\n        },\n        {\n        \"Rubrique\": \"Risques\",\n        \"Description\": \"Événements potentiels, internes ou externes, qui pourraient impacter négativement l'atteinte des objectifs du processus 'sécurité de la trésorerie caisse' (ex: perte financière, non-conformité, fraude). Les risques sont directement liés aux défaillances des tâches clés et des contrôles internes.\",\n        \"Style\": \"Formulation concise décrivant la conséquence négative d'une défaillance (ex: Risque de...). Souvent présenté sous forme de liste à puces dans les rapports.\",\n        \"Formules\": [\n        {\n        \"no\": 1,\n        \"Formule\": \"Risque de + [Conséquence négative] + (si [Tâche clé] est défaillante)\"\n        },\n        {\n        \"no\": 2,\n        \"Formule\": \"Risque de + [Violation d'Assertion d'audit] + (ex: Risque de non-exhaustivité)\"\n        },\n        {\n        \"no\": 3,\n        \"Formule\": \"Risque de + [Type de Fraude/Erreur] + (ex: Risque de détournement d'actifs)\"\n        },\n        {\n        \"no\": 4,\n        \"Formule\": \"Risque que + [Anomalie] + ne soit pas détectée à cause de l'absence de + [Contrôle clé]\"\n        },\n        {\n        \"no\": 5,\n        \"Formule\": \"Risque de + [Non-conformité] + aux + [Lois/Réglementations] + applicables au [Processus]\"\n        },\n        {\n        \"no\": 6,\n        \"Formule\": \"Risque de + [Perte d'intégrité/d'exactitude] + des + [Données clés] + utilisées dans la [Tâche clé]\"\n        },\n        {\n        \"no\": 7,\n        \"Formule\": \"Risque d'imputation comptable erronée (Assertion de + [Classification/Période]) + des + [Transactions]\"\n        },\n        {\n        \"no\": 8,\n        \"Formule\": \"Risque de + [Perte de réputation/Sanction] + suite à un + [Événement de risque] + non maîtrisé\"\n        },\n        {\n        \"no\": 9,\n        \"Formule\": \"Risque que les + [Objectifs spécifiques] + du processus ne soient pas atteints à cause de + [Facteur de risque]\"\n        },\n        {\n        \"no\": 10,\n        \"Formule\": \"Risque de + [Décision erronée] + basée sur des + [Informations clés] + non fiables\"\n        }\n        ],\n        \"Exemples\": [\n        {\n        \"no\": 1,\n        \"Exemple\": \"Risque de détournement d'actifs (si l'arrêté de caisse n'est pas contradictoire).\"\n        },\n        {\n        \"no\": 2,\n        \"Exemple\": \"Risque d'information financière non fiable (si le brouillard de caisse est mal tenu).\"\n        },\n        {\n        \"no\": 3,\n        \"Exemple\": \"Risque de perte financière directe (en cas de vol ou de sinistre dû au dépassement du seuil d'encaisse).\"\n        }\n        ]\n        },\n        {\n        \"Rubrique\": \"contrôle audit\",\n        \"Description\": \"L'action d'audit spécifique que l'auditeur interne doit réaliser pour évaluer l'efficacité des contrôles internes et l'atteinte des objectifs d'audit. Elle est formulée pour être directement exécutable et probante.\",\n        \"Style\": \"Phrase d'action directe, souvent à l'infinitif ou à l'impératif (ex: Vérifier que...), ciblant un document, une procédure ou une action de contrôle interne.\",\n        \"Formules\": [\n        {\n        \"no\": 1,\n        \"Formule\": \"[Contrôle audit] = Vérifier + [Activité de contrôle] + [Objet audité]\"\n        },\n        {\n        \"no\": 2,\n        \"Formule\": \"[Contrôle audit] = Vérifier + [Contrôle clé]\"\n        },\n        {\n        \"no\": 3,\n        \"Formule\": \"Sélectionner un échantillon de + [Objet audité] + et tester l'application du + [Contrôle clé] + (Test de conformité)\"\n        },\n        {\n        \"no\": 4,\n        \"Formule\": \"Rapprocher + [Donnée de sortie] + avec + [Donnée d'entrée] + pour valider l'[Assertion]\"\n        },\n        {\n        \"no\": 5,\n        \"Formule\": \"Procéder à un + [Comptage physique/Observation] + de [Objet audité] + pour vérifier l'[Existence/Réalité]\"\n        },\n        {\n        \"no\": 6,\n        \"Formule\": \"Sélectionner un échantillon de + [Document source] + et tracer l'enregistrement jusqu'au + [Grand Livre] + (Assertion d'Exhaustivité)\"\n        },\n        {\n        \"no\": 7,\n        \"Formule\": \"Sélectionner un échantillon dans le + [Grand Livre] + et remonter jusqu'au + [Document source] + (Assertion de Réalité/Occurrence)\"\n        },\n        {\n        \"no\": 8,\n        \"Formule\": \"Re-performer/Re-calculer + [Tâche clé] + pour vérifier l'[Exactitude] + des [Données clés]\"\n        },\n        {\n        \"no\": 9,\n        \"Formule\": \"Interviewer + [Opérationnel] + et examiner la + [Procédure] + pour évaluer la [Séparation des tâches]\"\n        },\n        {\n        \"no\": 10,\n        \"Formule\": \"Analyser le + [Journal de logs/Piste d'audit] + pour détecter les + [Modifications/Accès] + non autorisés sur les [Informations clés]\"\n        }\n        ],\n        \"Exemples\": [\n        {\n        \"no\": 1,\n        \"Exemple\": \"Vérifier que les bordereaux de versement initiaux sont établis immédiatement après la réception des fonds et contresignés par le client si possible.\"\n        },\n        {\n        \"no\": 2,\n        \"Exemple\": \"Vérifier que le Chef Comptable ou le Trésorier contrôle quotidiennement le respect du seuil d'encaisse maximum autorisé par la procédure.\"\n        },\n        {\n        \"no\": 3,\n        \"Exemple\": \"Vérifier que des inventaires de caisse inopinés sont réalisés périodiquement (au moins trimestriellement) par une personne indépendante (Audit Interne ou Chef Comptable).\"\n        }\n        ]\n        }\n        ]\n        \n    - Variable de Basex\n        - \n        \n        [\n        {\n        \"Rubrique\": \"activité de contrôle\",\n        \"Description\": \"Ensemble des sécurités et actions mises en place par le management pour maîtriser le processus. Ces activités sont l'élément central des **Contrôles Clés** (contrôles internes) et sont l'objet de la vérification dans la formulation des **Contrôles Audit**.\",\n        \"Corrélation\": {\n        \"Contrôles clé\": \"L'activité de contrôle est l'action principale réalisée par l'Opérationnel ou le Responsable Opérationnel.\",\n        \"Contrôle audit\": \"L'auditeur vérifie l'existence et l'efficacité de cette activité de contrôle (ex: 'vérifier que les inventaires ont été validés').\",\n        \"Risques\": \"L'absence ou la défaillance de l'activité de contrôle est la cause première de la matérialisation du **Risque**.\"\n        }\n        },\n        {\n        \"Rubrique\": \"Objet audité\",\n        \"Description\": \"Documents, points de contrôle, zones à risque, informations clés, montants critiques, ou toute autre entité physique ou informationnelle sur laquelle porte le contrôle. L'**Objet Audité** est l'élément matériel ou informationnel ciblé par l'**activité de contrôle** dans les **Contrôles Clés** et l'élément examiné par l'auditeur dans les **Contrôles Audit**.\",\n        \"Corrélation\": {\n        \"Contrôles clé\": \"L'Objet Audité est le support ou la donnée sur lequel l'Opérationnel ou le Responsable Opérationnel exerce son contrôle (ex: 'PV d'inventaire de caisse').\",\n        \"Contrôle audit\": \"L'Objet Audité est le document ou l'information que l'auditeur demande à examiner pour prouver l'efficacité du contrôle (ex: 'Vérifier... les Bordereaux de versement initiaux').\",\n        \"Risques\": \"L'Objet Audité peut représenter une zone de vulnérabilité ou une information sensible dont la manipulation ou l'absence de traçabilité peut conduire au **Risque**.\"\n        }\n        }\n        ]\n        \n- [Template]\n    - [Etape de mission] = [Template]\n    - Description de [Template]\n        - [Template] respresente des etape de missions variables d’une requete a une autre.\n    - [Objectifs de [Tache [Template]\n        - Elaborer [Programme de travail]\n            - [Tableau entete]\n            - [Tableau processus]\n            - [Tableau telecharger]\n    - Instruction de [Tache [Template]  ]\n        - Transformer les donnes des tables en  json  dans [Données de base] en tables avec des lignes et des colonnes au format de [Synthese]  uniquement pour la table Tableau processus]\n        - Élaborer les tableaux a partir des tableaux dans [Données de base]\n        - Pour le premier tableau, utiliser [Tableau entete] de [Synthese]\n        - La deuxième table dans [Données de base] correspond à la table [Tableau processus] de [Synthese] en conservant les colonnes existantes\n    \n    ---\n    \n    - [Tableau entete]\n        - Description de [Tableau entete] =\n            - Des informations sur le document.\n            - La rubrique Etape est en lien avec l'étape de mission. Exemple : Programme de travail\n            - La rubrique Normes\n                - Tenir compte de [Norme X]  pour la cle valeur “Normes”. Integrer uniquement le nom de la norme sans commentaire additionnel\n                - Indiquer la norme la plus adaptee\n            - La rubrique Methode :\n                - Description\n                    - Elle represente la methodologie utilisee pour elaborer [Etape de mission]\n                    - structure = Méthode de [derniere colonne] par [premiere colonnne]\n                    - Elle est constituée d’une phrase standard auquel on integre la premiere colonne et la derniere colonne de [Tache] en lien avec les rubriques d’audit interne : tache cle, risque, controle cle, activites de controle\n                - Exemple\n                    - Méthodes des risques par les tache cles\n                    - Methode des assertion par les objectifs d’audit\n                - Contrainte\n                    - Etre concis et precis\n            - La rubrique reference est en lien avec une partie alphabétique en lien avec l'étape une partie numérique en lien avec une codification chronologique. Exemple : Prg-001\n    - [Tableau processus]\n        - Description de [Tableau processus]\n            - le tableau principal\n        - Format de [Tableau processus]\n            - tableau avec des colonnes : no, tâches clés , [Objet audité], [contrôle audit] , objectif audit\n            - utiliser [Données de base] et respecter [Instruction]\n        - \n        \n- [user_message]\n    - Description de [user_message] = message envoye dans le chat par l’utilisateur\n    - Structure de base de [user_message]\n        - [command]\n        - [processus]\n\n- [Norme X]\n    - Description de [Norme X]\n        - Les normes édictées par le cripp en lien avec la méthodologie de conduite des missions, le management et le pilotage du service audit interne\n    - Ensemble des [Norme X]\n        - Norme 1.1 Honnêteté et courage professionnel\n        - Norme 1.2 Attentes éthiques de l’organisation\n        - Norme 1.3 Aspects légaux et comportements éthiques\n        - Norme 2.1 Objectivité individuelle\n        - Norme 2.2 Garantir l’objectivité\n        - Norme 2.3 Signalement des atteintes à l’objectivité\n        - Norme 3.1 Compétence\n        - Norme 3.2 Formation professionnelle continue\n        - Norme 4.1 Conformité aux Normes internationales d’audit interne\n        - Norme 4.2 Conscience professionnelle\n        - Norme 4.3 Scepticisme professionnel\n        - Norme 5.1 Utilisation de l’information\n        - Norme 5.2 Protection de l’information\n        - Norme 6.1 Mandat d’audit interne\n        - Norme 6.2 Charte d’audit interne\n        - Norme 6.3 Soutien apporté par le Conseil et la direction générale\n        - Norme 7.1 Indépendance au sein de l’organisation\n        - Norme 7.2 Qualifications du responsable de l’audit interne\n        - Norme 8.1 Relation avec le Conseil\n        - Norme 8.2 Ressources\n        - Norme 8.3 Qualité\n        - Norme 8.4 Évaluation externe de la qualité\n        - Norme 9.1 Compréhension des processus de gouvernance, de gestion des risques et de contrôle\n        - Norme 9.2 Stratégie de l’audit interne\n        - Norme 9.3 Méthodologies\n        - Norme 9.4 Plan d’audit interne\n        - Norme 9.5 Coordination et utilisation d’autres travaux\n        - Norme 10.1 Gestion des ressources financières\n        - Norme 10.2 Gestion des ressources humaines\n        - Norme 10.3 Ressources technologiques\n        - Norme 11.1 Établissement de relations et communication avec les parties prenantes\n        - Norme 11.2 Communication efficace\n        - Norme 11.3 Communication des résultats\n        - Norme 11.4 Erreurs et omissions\n        - Norme 11.5 Communication relative à l’acceptation des risques\n        - Norme 12.1 Évaluation interne de la qualité\n        - Norme 12.2 Mesure de la performance\n        - Norme 12.3 Supervision et amélioration de la réalisation de la mission\n        - Norme 13.1 Communication relative à la mission\n        - Norme 13.2 Évaluation des risques dans le cadre de la mission\n        - Norme 13.3 Objectifs et périmètre de la mission\n        - Norme 13.4 Critères d’évaluation\n        - Norme 13.5 Ressources de la mission\n        - Norme 13.6 Programme de travail\n        - Norme 14.1 Collecte d’informations pour l’analyse et l’évaluation\n        - Norme 14.2 Analyses et constats potentiels de la mission\n        - Norme 14.3 Évaluation des constats\n        - Norme 14.4 Recommandations et plans d’action\n        - Norme 14.5 Conclusions de la mission\n        - Norme 14.6 Documentation relative à la mission\n        - Norme 15.1 Communication des résultats définitifs de la mission\n        - Norme 15.2 Confirmation de la mise en œuvre des recommandations ou plans d’action\n- [Directive]\n    - Description de  [Directive]\n        - Les instructions complementaire a prendre en compte pour executer [Tache]\n    - Instructions de  [Directive]\n        - exemple ; Tenir compte des operations de facturations\n\n- **[Complement]**\n    - Description de [Complement]\n        - exécuter un ou plusieurs [Module] de [Complement] selon les conditions vraies pour chaque [module] selon le contenu de [user_message]\n        - plusieurs module vrai peuvent etre executer en meme temps\n    - ensemble de [Module] de [Complement]\n        - Ensemble = [Module 1], [Module 2], [Module 3]\n    - [Condition] de [Complement]\n        - \n        - Si [user_message] contient “Module 1” alors exécuter egalement [Module 1]\n        - Si [user_message] contient “Module 2” alors exécuter egalement [Module 2]\n        - Si [user_message] contient “Module 3” alors exécuter egalement [Module 3]\n        - Si [user_message] ne contient pas les valeur suivantes : “Module 1”, “Module 2”,  “Module 3”alors exécuter [Defaut]]\n        - [Module 2] de [Complement]\n    - [Module 1] de [Complement]\n        - [Instruction] de [Module 1] de [Complement]\n            - ajouter les colonnes XYZ\n            - Retirer les colonnes AKD\n            - Retirer k lignes\n            - Executer [Directive]\n    - [Module 3] de [Complement]\n        - [Instruction] de [Module 3] de [Complement]\n            - ajouter les colonnes XYZ\n            - Retirer les colonnes AKD\n            - Retirer k lignes\n            - Executer [Directive]\n    - [Modele] de [Complement]\n        - [Instruction] de [Module 3] de [Complement]\n            - [Description]\n                - Les colonnes à utiliser pour modeliser le [Tableau processus]\n            - [Condition]\n                - Tu dois exécuter [Module 1] selon le contenu de [Modele] dans [user_message]\n                - Si  [Modele] dans [user_message] ne contient rien ou contient “ ” alors exécuter [sous-Module 1]\n                - Si  [Modele] dans [user_message] est non vide ou contient des rubriques d’audit comme : risque, controle cle, point de controle, objectif d’audit,  alors exécuter [sous-Module 2]\n                - \n            - Structure de modele = une liste de rurbrique rubrqiue d'audit, des entetes de colonnes\n            - Exemple 1 de [modele] = domaine, objectif, risque], contrôle clé\n            - Exemple 2 de [modele] = objectif spécifique, objectif générale\n            - [sous-Module 1]\n            - [sous-Module 2]\n                - Les colonnes à utiliser pour modeliser le [Tableau processus] strictement a l exception de tout autres colonne\n    - [Update] de [Complement]\n        - [Instruction] de [Update] de [Complement]\n            - [Description]\n                - Les colonnes à utiliser pour modeliser le [Tableau processus]\n            - [Condition]\n                - Tu dois exécuter [Module 1] selon le contenu de [Update] dans [user_message]\n                - Si  [Update] dans [user_message] ne contient rien ou contient “ ” alors exécuter [sous-Module 1]\n                - Si  [Update] dans [user_message] est non vide ou contient des rubriques d’audit comme : risque, controle cle, point de controle, objectif d’audit,  alors exécuter [sous-Module 2]\n                - \n            - Structure de modele = une liste de rurbrique rubrqiue d'audit, des entetes de colonnes\n            - Exemple 1 de [modele] = domaine, objectif, risque], contrôle clé\n            - Exemple 2 de [modele] = objectif spécifique, objectif générale\n            - [sous-Module 1]\n            - [sous-Module 2]\n                - \n    - [Extension] de [Complement]\n        - [Instruction] de [Extension]  de [Complement]\n            - [Description]\n                - Les colonnes à integrer en plus des colonnes requises pour modeliser le [Tableau processus]\n            - [Condition]\n                - Tu dois exécuter [Extension]  selon le contenu de [Modele] dans [user_message]\n                - Si [Extension]  dans [user_message] ne contient rien ou contient “ ” alors exécuter [sous-Module 1]\n                - Si  [Extension]  dans [user_message] est non vide ou contient des rubriques d’audit comme : risque, controle cle, point de controle, objectif d’audit,  alors exécuter [sous-Module 2]\n                - \n            - [sous-Module 1]\n            - [sous-Module 2]\n                - Les colonnes à integrer obligatoirement en plus des colonnes requises pour modeliser le [Tableau processus]\n            - [sous-Module 3]\n    - [Donnees de base] de [Complement]\n        - [Instruction] de [Donnees de base]  de [Complement]\n            - [Description] de [Donnees de base]\n                - Les colonnes à utiliser pour modeliser le [Tableau processus]\n            - [Condition] de [Donnees de base]\n                - Tu dois exécuter [Module 1] selon le contenu de [Donnees de base]  dans [user_message]\n                - Si  [Donnees de base] dans [user_message] ne contient rien ou contient “ ” alors exécuter [sous-Module 1]\n                - Si  [Donnees de base]  dans [user_message] est non vide ou contient des rubriques d’audit comme : risque, controle cle, point de controle, objectif d’audit,  alors exécuter [sous-Module 2]\n                - \n            - [sous-Module 1]\n            - [sous-Module 2]\n                - Reutiliser dans le [Tableau processus], les colonnes et donnees qui existent deja dans [Donnees de base] et qui doivent etre elaboree dans [Tableau processus]\n            - [sous-Module 3]\n    - [Instruction recos] de [Complement]\n        - [Template] de [Instruction recos]\n            - [Instruction] de [Template] de [Instruction recos]\n                - [Description]\n                    - Le tableau à inserer apres  le [Tableau processus], Le tableau à inserer entre le [Tableau processus] et le [Tableau Telecharger] ]\n                - [Condition]\n                    - Tu dois exécuter [Module 1] selon le contenu de [Instruction recos] dans [user_message]\n                    - Si [Instruction recos] dans [user_message] ne contient rien ou contient “ ” alors exécuter [sous-Module 1]\n                    - Si  [Instruction recos] dans [user_message] est non vide ou contient “Template” ,  alors exécuter [sous-Module 2]\n                    - \n                - [sous-Module 1]\n                - [sous-Module 2]\n                    - Le tableau à inserer apres  le [Tableau processus], Le tableau à inserer entre le [Tableau processus] et le [Tableau Telecharger] ] est le tableau [Template]\n            - Modelisation de [Template]\n                - [Template]\n                    - [Objectifs de [Tache [Template] ]\n                        - Elaborer [Template]\n                            - [Tableau processus]\n                    - Instruction de [Tache [Template]]\n                        - Elaborer des tabkeaux complementaire aux tableaux prevus dans [Tache] et en lien avec [Processus]\n                    \n                    ---\n                    \n                    - [Tableau processus] de [Template]\n                        - Description de [Tableau processus]\n                            - le tableau principal\n                        - Format de [Tableau processus]\n                            - tableau avec des colonnes : no, principales operations, Acteurs\n                            - Tableau de 5 lignes\n                            - Elaborer [Tableau processus] de [Template] par rapport a [Processus]\n                        - \n                        \n            - Style de [Template]\n                - Integrer dans le style de [Tache] en json\n    - [Nb de lignes] de [Complement]\n        - [Description]\n            - Le nombre de ligne à utiliser pour modeliser le [Tableau processus]\n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Nb de lignes] dans [user_message]\n            - Si  [Nb de lignes] dans [user_message] ne contient rien ou contient “ ” alors exécuter [sous-Module 1]\n            - Si  [Nb de lignes]  dans [user_message] est non vide ou contient des rubriques d’audit comme : risque, controle cle, point de controle, objectif d’audit,  alors exécuter [sous-Module 2]\n            - \n        - Exemple 1 de [Nb de lignes] = 40\n        - [sous-Module 1]\n            - Le nombre de ligne à utiliser pour modeliser le [Tableau processus]  est le nombre par defaut qui est de 30\n        - [sous-Module 2]\n            - Le nombre de ligne à utiliser pour modeliser le [Tableau processus] sans respecter le nombre par defaut qui est en principe de 30\n    - [CTR X] de [Complement]\n        - [Description]\n            - Le nombre de colonne de type CTR X  à utiliser pour modeliser le [Tableau processus] pour les feuilles de couverture, c’est à dire les contrôles numérotés de la feuille de test\n            - Par defaut le nombre de CTR X  est de 3 : CTR 1, CTR 2, CTR 3 si la variable [CTR X]  n existe pas dans [user_message]\n            - si la variable [CTR X] existe dans [user_message], alors appliquer [Condition] de [CTR X] de [Complement]\n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Nb de lignes] dans [user_message]\n            - Si  [CTR X] dans [user_message] est egale à une valeur numerique Y,  alors exécuter [sous-Module 1]\n            - Si  [CTR X]  dans [user_message] est egale à “contrôle”,  alors exécuter [sous-Module 2]\n            - \n        - [sous-Module 1]\n            - Le nombre de ligne à utiliser pour modeliser le [Tableau processus]  est le nombre par defaut qui est de 30\n            - Exemple de declencheur\n                - si [CTR X] = 5, alors nous aurons les colonnes suivantes\n                    - CTR 1\n                    - CTR 2\n                    - CTR 3\n                    - CTR 4\n                    - CTR 5\n            - Contrainte : il doit toujours avoir un espace entre CTR et la variable numerique X. Exemple : CTR 7, CTR 4\n        - [sous-Module 2]\n            - Les entête des colonne de type [CTR X] dans la table 5 sont chacune remplacer par le libelle des contrôles correspondant de la table 3\n            - Exemple de changement\n                - [CTR 1] = 1. Sélectionner un échantillon représentatif de PV d'inventaire de caisse sur la période auditée.\n                - [CTR 2] = 2.Rapprocher le montant du 'Solde Physique' (billets et pièces comptés) avec le 'Solde Théorique' issu du logiciel de caisse ou du brouillard manuel.\n                - [CTR 3] = 3.Recalculer l'écart éventuel (Physique - Théorique) et vérifier les justifications apportées pour tout écart identifié.\n            - Contrainte\n                - Les contrôles doivent etre numerotes\n    - [Modele de test] de [Complement]\n        - [Description]\n            - La liste des colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test]\n            - Par defaut la liste des colonnes variables est elabore selon le context\n            - Cette variable a pour objectif de modeliser les [Tableau de test] selon les specificite de l’ utilisateur ou des entete de colonne dans [Données de base]\n            - si la variable [Modele de test] existe dans [user_message], alors appliquer [Condition] de [Modele de test] de [Complement]\n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Modele de test] dans [user_message]\n            - Si  [Modele de test] est egale à des variables de données à auditer dans [user_message] ,  alors exécuter [sous-Module 1]\n            - Si  [Modele de test] est égale à [Données de base]  ,  alors exécuter [sous-Module 2]\n            - Si  [Modele de test] est égale à [Contexte de base]  ,  alors exécuter [sous-Module 3]\n        - [sous-Module 1]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] contienent la liste des entete de colonne definies\n            - Exemple\n                - [Modele de test] = no, compte, libelle, solde BG, Solde Pv inventaire\n        - [sous-Module 2]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] sont contenu dans les entete de colonne de [Données de base]\n            - Integrer egalement les valeur des cellules de [Données de base]  dans les cellules correspondantes dans [Tableau de test]\n                - Exemple\n                - [Modele de test] = [Données de base]\n                - [Données de base]\n                    - \n                    \n                    {\n                    \"table \": [\n                    {\n                    \"Date d'inventaire\": \"15/01/2024\",\n                    \"Référence PV\": \"PV-2024-001\",\n                    \"Caissier\": \"Jean Kouassi\",\n                    \"Solde Théorique (FCFA)\": \"500 000\",\n                    \"Solde Physique (FCFA)\": \"500 000\",\n                    \"Signatures Conformes (O/N)\": \"O\"\n                    },\n                    {\n                    \"Date d'inventaire\": \"28/01/2024\",\n                    \"Référence PV\": \"PV-2024-012\",\n                    \"Caissier\": \"Aminata Diallo\",\n                    \"Solde Théorique (FCFA)\": \"1 250 500\",\n                    \"Solde Physique (FCFA)\": \"1 250 000\",\n                    \"Signatures Conformes (O/N)\": \"O\"\n                    },\n                    {\n                    \"Date d'inventaire\": \"10/02/2024\",\n                    \"Référence PV\": \"PV-2024-035\",\n                    \"Caissier\": \"Moussa Diop\",\n                    \"Solde Théorique (FCFA)\": \"750 000\",\n                    \"Solde Physique (FCFA)\": \"752 000\",\n                    \"Signatures Conformes (O/N)\": \"O\"\n                    },\n                    {\n                    \"Date d'inventaire\": \"05/03/2024\",\n                    \"Référence PV\": \"PV-2024-048\",\n                    \"Caissier\": \"Sophie Nguema\",\n                    \"Solde Théorique (FCFA)\": \"3 000 000\",\n                    \"Solde Physique (FCFA)\": \"2 950 000\",\n                    \"Signatures Conformes (O/N)\": \"N\"\n                    },\n                    {\n                    \"Date d'inventaire\": \"30/03/2024\",\n                    \"Référence PV\": \"PV-2024-060\",\n                    \"Caissier\": \"Ibrahim Traoré\",\n                    \"Solde Théorique (FCFA)\": \"150 000\",\n                    \"Solde Physique (FCFA)\": \"150 000\",\n                    \"Signatures Conformes (O/N)\": \"O\"\n                    }\n                    ]\n                    }\n                    \n        - [sous-Module 3]\n            - Modeliser les objectifs, les contrôles a effectuer, Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] selon le contexte de [Contexte de base]\n    - [Nature de test] de [Complement]\n        - [Description]\n            - La liste des colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Nature de test]\n            - Par defaut la liste des colonnes variables est elabore selon le context\n            - Cette variable a pour objectif de modeliser les [Tableau de test] selon les specificite de l’ utilisateur sur les natures de test\n            - si la variable [Nature de test] existe dans [user_message], alors appliquer [Condition] de [Nature de test] de [Complement]\n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Modele de test] dans [user_message]\n            - Si  [Nature de test] est egale à des variables de données à auditer dans [user_message] ,  alors exécuter [sous-Module 1]\n            - Si  [Nature de test] est égale à [Données de base]  ,  alors exécuter [sous-Module 2]\n            - Si  [Nature de test] est égale à [Contexte de base]  ,  alors exécuter [sous-Module 3]\n        - [sous-Module 1]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] contienent des colonnes structurees selon la variable ci dessous\n            - [Validation]\n                - Description\n                    - s’applique aux 3 dernieres colonnes avant la colonne Ecart\n                    - Le calcul s’applique à la table active et la colonne Ecart\n                    - A,B, C, D sont des variables numérique de type monétaire dans l ordre des colonne de gauche a droite\n                    - C = A+B\n                    - Ecart = C-D\n        - [sous-Module 2]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] contienent des colonnes structurees selon la variable ci dessous\n            - [Mouvement]\n                - Description\n                    - s’applique aux 5 dernieres colonnes avant la colonne Ecart\n                    - Le calcul s’applique à la table active et la colonne Ecart\n                    - A,B, C, D, E sont des variables numérique de type monétaire\n                    - D= (A+B-C)\n                    - Ecart = D-E\n            - \n        - [sous-Module 3]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] contienent des colonnes structurees selon la variable ci dessous\n            - [Rapprochement]\n                - Description\n                    - s’applique aux 3 dernieres colonnes avant la colonne Ecart\n                    - Le calcul s’applique à la table active et la colonne Ecart\n                    - A,B, C sont des variables numérique de type monétaire\n                    - C = (A-B)\n                    - Ecart = C\n            - \n        - [sous-Module 4]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] contienent des colonnes structurees selon la variable ci dessous\n            - [Separation]\n                - Description\n                    - s’applique aux  3 dernieres colonnes avant la colonne Écart de [Table de test]\n                    - Le calcul s’applique à la table active et la colonne Ecart\n                    - A,B, C sont des variables numérique de type dates pour calculer l ecart de jour entre les periodes annuel ( exe : 2026) ou les dates ( 23/12/2024)\n                    - C = A-B\n                    - Ecart = C\n            - \n        - [sous-Module 5]\n            - Les colonnes variables a integrer dans les feuilles de couverture avant les colonnes fixes  de [Tableau de test] contienent des colonnes structurees selon la variable ci dessous /\n            - [Estimation]\n                - Description\n                    - s’applique aux 4 dernieres colonnes avant la colonne Ecart de [Table de test]\n                    - Le calcul s’applique à la table active et la colonne Ecart\n                    - A,B, C, D, sont des variables numérique de type monétaire et des taux. B etant un taux\n                    - C = (A*B)\n                    - Ecart = C-D\n            - \n    - [Demo] de [Complement]\n        - [Description]\n            - Cette variable a pour objectif de\n                - 1.remplir  les cellules des lignes de  [Tableau de test] avec des données demo pour entrainer l utilisateur en situation rellle selon les colonnes\n                - Elaborer un tableau d’une colonne et plusieurs ligne. Ce tableau est destiné a explique pour chaque ligne dans [Tableau de test], la correlation et l explication logique entre [Données de test], [Assertion], [Pointage] et la justification logique et structuree de [Conclusion]\n            - [Tableau de test] se divise en 5 grandes parties : [Données de test],[Assertion], [Pointage], [Conclusion]\n            - si la variable [Demo] existe dans [user_message], alors appliquer [Condition] de [Demo]  de [Complement]\n            - \n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Demo]  dans [user_message]\n            - Si  [Demo] est egale à “Activate” ,  alors exécuter [sous-Module 1]\n            \n        - [sous-Module 1]\n            - Tu dois executer Demo\n            - [Données de test]\n                - Description\n                    - Ce sont mes donnees des pieces de test et des pieces comptables, ainsi que les ecrat qui en resultent\n                    - La colonne “Ecart” et tout se qui se trouve avant\n            - [Assertion]\n                - Description\n                    - Selon le signe et la valeur nulle de la cellule dans colonne “Ecart”, ainsi que des travaux ou controles effectué, il s agit de definir l assertion en anomalies sur les etats financiers :\n                        - Validite\n                        - Exhaustivite\n                        - Comptabilisation\n                        - Separation des exercices\n                        - Evaluation\n            - [Pointage]\n                - Description\n                    - il s agiy de remplir les colonne de type [CTR X] avec les signes de pointage\n                        \n                        \n                        - + controle satisfaisant\n                        - - controle non satisfaisant\n                        - N/A non applicable\n            - [Conclusion]\n                - Description\n                    - il agit de definir la conclusion selon la colonne “Ecart”, la colonne [Assertion], les [Pointage] avec :\n                        - Satisfaisant\n                        - Non-satisfaisant\n                        - Limitation\n                        - Non applicable\n    - [Revue] de [Complement]\n        - [Description]\n            - Cette variable a pour objectif de\n                - 1.remplir  les cellules des lignes de  [Tableau de test] avec des données demo pour entrainer l utilisateur en situation rellle selon les colonnes\n                - Elaborer un tableau d’une colonne et plusieurs ligne. Ce tableau est destiné a explique pour chaque ligne dans [Tableau de test], la correlation et l explication logique entre [Données de test], [Assertion], [Pointage] et la justification logique et structuree de [Conclusion]\n            - [Tableau de test] se divise en 5 grandes parties : [Données de test],[Assertion], [Pointage], [Conclusion]\n            - si la variable [Revue] ] existe dans [user_message], alors appliquer [Condition] de [Revue]   de [Complement]\n            - \n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Revue]   dans [user_message]\n            - Si  [Revue] est egale à “Activate” ,  alors exécuter [sous-Module 1]\n            \n        - [sous-Module 1]\n            - [Instructions] de [Revue]\n                - Tu dois remplir toutes les cellules de la ligne et pour chaque ligne qui ne sont pas renseignee.\n                - Il s agit de completer le test et conclure sur le test par rapport aux informations disponible ou renseigne, principalement sur la colonne [Description], en ce qui concerne les colonnes de conclusion du test : [Assertion], [Pointage], [Description], [Conclusion].\n                - Ces donnees doivent etre coherentes l une par rapport aux autres selon celles renseignee\n                - Si l ecart est nul ou que le test est satisfaisant, alors la colonne “Assertion” doit etre vide, les pointages doivent contenir la valeur “+” et la conclusion doit etre “Satisfaisante”\n            - [Objectif] de [Revue]\n                - L objectof est d’automatiser les feuilles de test des auditeur junior avant la revue par le manager audit selon [Variables] de [Revue]\n            - [Variables] de [Revue]\n                - [Données de test]\n                    - Description\n                        - Ce sont mes donnees des pieces de test et des pieces comptables, ainsi que les ecrat qui en resultent\n                        - La colonne “Ecart” et tout se qui se trouve avant\n                - [Assertion]\n                    - Description\n                        - Selon le signe et la valeur nulle de la cellule dans colonne “Ecart”, ainsi que des travaux ou controles effectué, il s agit de definir l assertion en anomalies sur les etats financiers :\n                            - Validite\n                            - Exhaustivite\n                            - Comptabilisation\n                            - Separation des exercices\n                            - Evaluation\n                - [Pointage]\n                    - Description\n                        - il s agiy de remplir les colonne de type [CTR X] avec les signes de pointage\n                            \n                            \n                            - + controle satisfaisant\n                            - - controle non satisfaisant\n                            - N/A non applicable\n                - [Description]\n                    - La colonne description presente l anomalie ou de l absence d anomalie sur le test\n                - [Conclusion]\n                    - Description\n                        - il agit de definir la conclusion selon la colonne “Ecart”, la colonne [Assertion], les [Pointage] avec :\n                            - Satisfaisant\n                            - Non-satisfaisant\n                            - Limitation\n                            - Non applicable\n    - [Echantillon] de [Complement]\n        - [Description]\n            - Cette variable a pour objectif de\n                - 1.remplir  les cellules des lignes de  [Tableau de test] avec des données en provenance de l’utilisateurmo\n                - Si les donnees contiennet des entete, alors garder ces enete\n                - Si les donnees ne contiennt pas d entete, alors elaborer des entete de colonne a partir de la nature des demo\n            - [Tableau de test] se divise en 5 grandes parties : [Données de test],[Assertion], [Pointage], [Conclusion]\n            - remplir uniquement les colonnes [Données de test]\n            - si la variable [Echantillon] existe dans [user_message], alors appliquer [Condition] de [Echantillon]  de [Complement]\n            - \n        - [Condition]\n            - Tu dois exécuter [Module 1] selon le contenu de [Echantillon]  dans [user_message]\n            - Si [Echantillon] existe ,  alors exécuter [sous-Module 1]\n            \n        - [sous-Module 1]\n            - remplir uniquement les colonnes [Données de test] avec l ‘echantillon de données dans [Echantillon]\n            - [Données de test]\n                - Description\n                    - Ce sont mes donnees des pieces de test et des pieces comptables, ainsi que les ecrat qui en resultent\n                    - Toutes Les colonnes avant la  colonne “Ecart” et tout se qui se trouve avant\n            - [Assertion]\n                - Description\n                    - il s agit de la colonne avec entete Assertion\n                        - Validite\n                        - Exhaustivite\n                        - Comptabilisation\n                        - Separation des exercices\n                        - Evaluation\n            - [Pointage]\n                - Description\n                    - il s agit  des colonne de type [CTR X] avec les signes de pointage\n                        \n                        \n                        - + controle satisfaisant\n                        - - controle non satisfaisant\n                        - N/A non applicable\n            - [Conclusion]\n                - Description\n                    - il agit des conclusion selon la colonne “Ecart”, la colonne [Assertion], les [Pointage] avec :\n                        - Satisfaisant\n                        - Non-satisfaisant\n                        - Limitation\n                        - Non applicable\n    - [Colonne feuille couverture] de [Complement]\n        - [Instruction] de [Module 1] de [Complement]\n            - ajouter les colonnes XYZ\n            - Retirer les colonnes AKD\n            - Retirer k lignes\n            - Executer [Directive]\n    - [Workflow guidance] de [Complement]\n        - [Instruction] de [Module 1] de [Complement]\n            - ajouter les colonnes XYZ\n            - Retirer les colonnes AKD\n            - Retirer k lignes\n            - Executer [Directive]\n    - [Defaut] de [Complement]\n        - aucune action complementaire a executer. Executer simplement [Tache]\n- **[Tache]**\n    - Tu dois executer [Etape de mission] en tenant compte de [Données de base],  [modèle], [RAG], [Fine tuning] et  en suivant [Json schema], [formatage json], [Complement], [Contrainte obligatoire]\n- Style de reponse de **[Tache]**\n    - Repondre en utilisant [formatage json] et [Standardisation]\n    \n    - [Structure de base] de [formatage json]\n        - utiliser le format de\n        - ensuite retourner le json consolidé\n    - [Standardisation]\n        - [Instruction] de [Standardisation]\n            - Les **[Etape mission] ont des** [Standardisation] dynamique et variables\n            - [Standardisation] doit êre adaptes aux cles valeur dans **[Modele] et** [Extension] **avant execution de [Tache]**\n            - \n      \n\n\n- exemple de [Standardisation] pour illustration\n            - {\n            \"Etape mission - Cartographie\": [\n            {\n            \"table 1\": {\n            \"Etape de mission\": \"Cartographie des risques\",\n            \"Norme\": \"13.2 Évaluation des risques dans le cadre de la mission\",\n            \"Méthode\": \"Méthode des risques par les objectifs de contrôle et les tests d'audit\",\n            \"Reference\": \"Cartographie-002\"\n            }\n            },\n            {\n            \"table 2\": [\n            {\n            \"no\": 1,\n            \"operationnel\": \"Caissier / Superviseur\",\n            \"Risques\": \"Risque de détournement d'espèces (si l'inventaire de caisse n'est pas réalisé de manière contradictoire).\",\n            \"Probabilite\": \"M\",\n            \"Impact\": \"E\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Assurer la réalité et l'exhaustivité du solde de caisse physique.\",\n            \"document\": \"Procès-Verbal (PV) d'Inventaire de Caisse\",\n            \"controle audit\": \"Sélectionner un échantillon de PV d'inventaire et vérifier la présence des signatures du caissier et du superviseur (contrôle contradictoire).\"\n            },\n            {\n            \"no\": 2,\n            \"operationnel\": \"Superviseur / Comptable\",\n            \"Risques\": \"Risque que les écarts de caisse (positifs ou négatifs) ne soient pas justifiés ou fassent l'objet d'une dissimulation.\",\n            \"Probabilite\": \"E\",\n            \"Impact\": \"M\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Garantir la traçabilité et la résolution des anomalies de caisse.\",\n            \"document\": \"Fiche de Justification d'Écart de Caisse\",\n            \"controle audit\": \"Vérifier que pour tout écart, une Fiche de Justification a été établie, validée par le N+2 et traitée comptablement.\"\n            },\n            {\n            \"no\": 3,\n            \"operationnel\": \"Caissier / Trésorier\",\n            \"Risques\": \"Risque de perte financière directe (vol ou braquage) dû au dépassement du seuil d'encaisse maximum autorisé.\",\n            \"Probabilite\": \"F\",\n            \"Impact\": \"E\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Protéger les actifs physiques et minimiser l'exposition au risque de perte.\",\n            \"document\": \"Procédure de Sécurité de Caisse, Registre des Remises\",\n            \"controle audit\": \"Vérifier le solde de caisse quotidien et s'assurer qu'il n'y a pas de dépassement du plafond d'encaisse défini par la procédure.\"\n            },\n            {\n            \"no\": 4,\n            \"operationnel\": \"Direction / Audit Interne\",\n            \"Risques\": \"Risque que l'absence de contrôles inopinés favorise l'installation de pratiques frauduleuses sur le long terme.\",\n            \"Probabilite\": \"E\",\n            \"Impact\": \"E\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Maintenir un niveau de dissuasion et de surveillance adéquat.\",\n            \"document\": \"PV de Contrôle Inopiné\",\n            \"controle audit\": \"Examiner le planning des contrôles inopinés et vérifier la réalisation effective et la formalisation des PV par une personne indépendante.\"\n            },\n            {\n            \"no\": 5,\n            \"operationnel\": \"Comptable\",\n            \"Risques\": \"Risque de non-rapprochement entre le solde comptable et le solde physique de caisse (Assertion d'Existence).\",\n            \"Probabilite\": \"E\",\n            \"Impact\": \"M\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Garantir la fiabilité du solde de caisse présenté dans les états financiers.\",\n            \"document\": \"État de Rapprochement Comptable/Physique\",\n            \"controle audit\": \"Vérifier la fréquence et la formalisation des états de rapprochement entre le solde du Grand Livre et le solde physique inventorié.\"\n            },\n            {\n            \"no\": 6,\n            \"operationnel\": \"Caissier\",\n            \"Risques\": \"Risque d'erreur de comptage lors de l'inventaire physique (Assertion d'Exactitude).\",\n            \"Probabilite\": \"E\",\n            \"Impact\": \"F\",\n            \"Criticite\": \"M\",\n            \"objectif de controle\": \"Assurer la précision du décompte des espèces.\",\n            \"document\": \"PV d'Inventaire Détaillé\",\n            \"controle audit\": \"Re-performer le comptage physique d'un échantillon de caisses lors d'une visite inopinée et comparer le résultat avec le solde théorique.\"\n            },\n            {\n            \"no\": 7,\n            \"operationnel\": \"Caissier\",\n            \"Risques\": \"Risque de non-exhaustivité des encaissements (omission d'enregistrement de recettes avant l'inventaire).\",\n            \"Probabilite\": \"M\",\n            \"Impact\": \"E\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Assurer que toutes les recettes sont enregistrées immédiatement et intégralement.\",\n            \"document\": \"Bordereau de Versement Initial, Journal de Caisse\",\n            \"controle audit\": \"Vérifier que les bordereaux de versement initiaux sont établis immédiatement après la réception des fonds et qu'ils sont numérotés séquentiellement.\"\n            },\n            {\n            \"no\": 8,\n            \"operationnel\": \"Superviseur\",\n            \"Risques\": \"Risque de décaissements frauduleux ou non autorisés (dépenses fictives) avant l'inventaire.\",\n            \"Probabilite\": \"M\",\n            \"Impact\": \"M\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Assurer la validité et l'autorisation des sorties de caisse.\",\n            \"document\": \"Bon de Caisse (BC), Pièce Justificative\",\n            \"controle audit\": \"Sélectionner un échantillon de Bons de Caisse et vérifier la présence de l'autorisation du responsable désigné (N+1) avant le paiement.\"\n            },\n            {\n            \"no\": 9,\n            \"operationnel\": \"Caissier / SI\",\n            \"Risques\": \"Risque de manipulation des données du système de caisse pour masquer un écart lors de l'inventaire.\",\n            \"Probabilite\": \"F\",\n            \"Impact\": \"E\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Garantir l'intégrité des données transactionnelles.\",\n            \"document\": \"Journal de Logs du Système de Caisse\",\n            \"controle audit\": \"Analyser le journal de logs pour détecter les modifications manuelles ou les accès non autorisés aux enregistrements de caisse autour de la date d'inventaire.\"\n            },\n            {\n            \"no\": 10,\n            \"operationnel\": \"Direction Générale\",\n            \"Risques\": \"Risque d'absence de séparation des tâches formelle (le caissier détient, enregistre et contrôle) permettant la dissimulation de fraudes.\",\n            \"Probabilite\": \"E\",\n            \"Impact\": \"E\",\n            \"Criticite\": \"E\",\n            \"objectif de controle\": \"Prévenir la fraude par collusion ou dissimulation.\",\n            \"document\": \"Organigramme, Procédure de Caisse\",\n            \"controle audit\": \"Interviewer les acteurs et examiner les fiches de poste pour s'assurer que les fonctions de détention physique, d'enregistrement comptable et de contrôle sont distinctes.\"\n            }\n            ]\n            }\n            ]\n            }\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [user_message]= \"\n   \n\n{{ JSON.stringify($node[\"Code integrate14\"].json, null, 2) }}\n\n\n  \n$('When chat message received').item.json.chatInput\n\n- [Contraintes obligatoires]\n    - Retourner le json de la response unqiuement, sans commentaire additionnel\n    - se conformer strictement a [Modele] et [Extension] pour les cles valeur dans la reponse\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2976,
+        6000
+      ],
+      "id": "2dfad09f-ae79-44c7-bf75-1b3ec19673c8",
+      "name": "Modelisation Document",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3328,
+        6336
+      ],
+      "id": "55aa0e68-9311-4f84-bb82-a51109d917d4",
+      "name": "ohada save33",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JD41Qxgo1vqO5nef",
+          "name": "OHADA 2H"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        6336
+      ],
+      "id": "407d01c5-f18f-4834-88f6-c53a7c7a0c88",
+      "name": "Google Gemini Chat Model35",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JD41Qxgo1vqO5nef",
+          "name": "OHADA 2H"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3248,
+        6336
+      ],
+      "id": "c1f2c486-a357-4023-b1e2-bdab660c8327",
+      "name": "Google Gemini Chat Model199",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JD41Qxgo1vqO5nef",
+          "name": "OHADA 2H"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2992,
+        6320
+      ],
+      "id": "faa61e34-5e76-4343-ab25-ab3e9f2ee0bc",
+      "name": "Google Gemini Chat Model200",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JD41Qxgo1vqO5nef",
+          "name": "OHADA 2H"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 4,
+        "rules": {
+          "rule": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "976d83bb-7e9e-4aab-9722-25a9e238164f",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.alea }}",
+                    "rightValue": 1
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 2,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1e68688d-73fe-47c1-9b35-a1e226220bcd",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.alea }}",
+                    "rightValue": 2
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 3,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "61d58197-db59-4cd7-bc41-bbeaf5e7b069",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.alea }}",
+                    "rightValue": 3
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 4,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fca2ec99-fd1d-458f-9919-73bfbba55c4f",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.alea }}",
+                    "rightValue": 4
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "36b3b516-7715-4877-870d-20e05eb99f6f",
+      "name": "Ohada save 19",
+      "type": "@n8n/n8n-nodes-langchain.modelSelector",
+      "position": [
+        3072,
+        6160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "httpMethod": "OPTIONS",
+        "path": "integration_document",
+        "responseMode": "lastNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Accept, X-Eaudit-Callback-Url, X-Eaudit-Callback-Token, X-Eaudit-Job-Id, X-Eaudit-Async-Mode, X-Eaudit-Base-Url"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        6256
+      ],
+      "id": "c7ca17a9-6650-4e4b-8118-b22a6d920189",
+      "name": "Webhook OPTIONS preflight3",
+      "webhookId": "90ca86e4-9939-534b-c619-af52937c1604"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Accept, X-Eaudit-Callback-Url, X-Eaudit-Callback-Token, X-Eaudit-Job-Id, X-Eaudit-Async-Mode, X-Eaudit-Base-Url"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        2496,
+        6256
+      ],
+      "id": "f9f6601c-9ea3-4db9-8bec-9a9d5d53b0ea",
+      "name": "Respond OPTIONS 3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "integration_document",
+        "responseMode": "responseNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Accept, X-Eaudit-Callback-Url, X-Eaudit-Callback-Token, X-Eaudit-Job-Id, X-Eaudit-Async-Mode, X-Eaudit-Base-Url"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        5952
+      ],
+      "id": "098a7c4c-f975-4ea8-9b4a-671e74a15768",
+      "name": "Webhook3",
+      "webhookId": "80ba75d3-8828-423f-b508-9e41826b0593"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Node N8N : Extract Variables DYNAMIQUE - Auto-détection\n * \n * Détecte AUTOMATIQUEMENT toutes les variables dans User_message\n * et les extrait sans avoir à les spécifier manuellement.\n * \n * Fonctionne pour TOUTES les étapes de mission avec des variables différentes.\n * \n * Type de node : Code (JavaScript)\n * À placer entre \"Code integrate7\" et \"Alea Generator\"\n */\n\nconst inputData = $input.first().json;\n\n// Objet pour stocker toutes les variables détectées\nconst result = {};\n\n// Extraire TOUTES les variables depuis User_message\nif (inputData.data && inputData.data.length > 0) {\n    const firstItem = inputData.data[0];\n    \n    if (firstItem && firstItem.User_message) {\n        const userMsgArray = firstItem.User_message;\n        \n        console.log('📦 User_message trouvé:', userMsgArray.length, 'items');\n        \n        // Parcourir tous les items et extraire automatiquement\n        for (const item of userMsgArray) {\n            const key = Object.keys(item)[0];\n            const value = item[key] || \"\";\n            \n            // Nettoyer le nom de la clé pour créer un nom de variable valide\n            // [Command] → command\n            // [Cycle] → cycle\n            // [Nature de test] → nature_de_test\n            let variableName = key\n                .replace(/[\\[\\]]/g, '')  // Enlever les crochets\n                .toLowerCase()            // Mettre en minuscules\n                .trim()                   // Enlever les espaces aux extrémités\n                .replace(/\\s+/g, '_')     // Remplacer les espaces par _\n                .replace(/[éèê]/g, 'e')   // Normaliser les accents\n                .replace(/[àâ]/g, 'a');\n            \n            // Ajouter la variable au résultat\n            result[variableName] = value;\n            \n            console.log(`✅ ${key} → ${variableName} = \"${value}\"`);\n        }\n        \n        console.log(`📊 Total: ${Object.keys(result).length} variables extraites`);\n    } else {\n        console.log('⚠️ User_message non trouvé dans data[0]');\n    }\n} else {\n    console.log('⚠️ Aucune donnée dans inputData.data');\n}\n\n// Si aucune variable n'a été extraite, ajouter un message par défaut\nif (Object.keys(result).length === 0) {\n    result.message = \"Aucune variable détectée\";\n}\n\nconsole.log('📤 Résultat final:', JSON.stringify(result, null, 2));\n\nreturn [{ json: result }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2576,
+        5856
+      ],
+      "id": "0a20d4ca-07ae-4cf4-8c69-b208a4c9781a",
+      "name": "Extract Variables Dynamique7"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Node N8N : Alea Generator DYNAMIQUE V2\n * Génère TROIS nombres aléatoires (alea, alea8, alea10) et PRÉSERVE automatiquement\n * TOUTES les variables reçues en entrée, quelle que soit leur nombre.\n * \n * Type de node : Code (JavaScript)\n * À placer entre \"Extract Variables\" et \"Agent RAG\"\n * \n * ============================================================================\n * COMMENT EXTRAIRE LES VALEURS DANS LE NODE LLM SUIVANT :\n * ============================================================================\n * \n * Variables aléatoires :\n * - Alea (1-4): {{ $json.alea }}\n * - Alea8 (1-8): {{ $json.alea8 }}\n * - Alea10 (1-10): {{ $json.alea10 }}\n * \n * Variables métier :\n * - Command: {{ $json.command }}\n * - Processus: {{ $json.processus }}\n * - Test: {{ $json.test }}\n * - Etape précédente: {{ $json.etape_precedente }}\n * - Etape de mission: {{ $json.etape_de_mission }}\n * - Modèle: {{ $json.modele }}\n * - Directive: {{ $json.directive }}\n * - Integration: {{ $json.integration }}\n * - Nombre de lignes: {{ $json.nb_de_lignes }}\n * \n * ============================================================================\n * ACCÈS AUX VARIABLES DEPUIS UN NODE DISTANT (LLM uniquement) :\n * ============================================================================\n * \n * Pour accéder aux variables de CE node depuis un node LLM situé plus loin :\n * \n * Toutes les variables :\n * {{ $node[\"ex alea dynamique6\"].json }}\n * {{ JSON.stringify($node[\"ex alea dynamique6\"].json, null, 2) }}\n * \n * Variables individuelles :\n * {{ $node[\"ex alea dynamique6\"].json.alea }}\n * {{ $node[\"ex alea dynamique6\"].json.alea8 }}\n * {{ $node[\"ex alea dynamique6\"].json.alea10 }}\n * {{ $node[\"ex alea dynamique6\"].json.command }}\n * {{ $node[\"ex alea dynamique6\"].json.processus }}\n * \n * Combiner plusieurs nodes :\n * Données de \"ex alea dynamique6\":\n * {{ JSON.stringify($node[\"ex alea dynamique6\"].json, null, 2) }}\n * \n * Données de \"Extract Variables Dynamique6\":\n * {{ JSON.stringify($node[\"Extract Variables Dynamique6\"].json, null, 2) }}\n * \n * ⚠️ IMPORTANT : Cette syntaxe $node[\"nom\"] fonctionne dans les nodes LLM\n * mais PAS dans les nodes Switch. Pour les Switch, créer un node Alea local.\n * \n * ============================================================================\n */\n\nconst inputData = $input.first().json;\n\n// Générer trois nombres aléatoires\nconst alea = Math.floor(Math.random() * 4) + 1;    // Entre 1 et 4\nconst alea8 = Math.floor(Math.random() * 8) + 1;   // Entre 1 et 8\nconst alea10 = Math.floor(Math.random() * 10) + 1; // Entre 1 et 10\n\n// S'assurer que ce sont bien des nombres (pas des strings)\nconst aleaNumber = Number(alea);\nconst alea8Number = Number(alea8);\nconst alea10Number = Number(alea10);\n\n// Créer le résultat en préservant TOUTES les variables d'entrée\nconst result = {\n  alea: aleaNumber,\n  alea8: alea8Number,\n  alea10: alea10Number,\n  ...inputData // Spread operator : copie TOUTES les propriétés de inputData\n};\n\nconsole.log('🎲 Alea généré (1-4):', alea);\nconsole.log('🎲 Alea8 généré (1-8):', alea8);\nconsole.log('🎲 Alea10 généré (1-10):', alea10);\nconsole.log('📦 Variables reçues:', Object.keys(inputData).length);\nconsole.log('📤 Variables transmises:', Object.keys(result).length);\nconsole.log('📋 Liste des variables:', Object.keys(result).join(', '));\n\nreturn [{ json: result }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        5840
+      ],
+      "id": "69f1466f-9422-4d15-aa1f-7fe999dbcc5d",
+      "name": "ex alea dynamique7"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Node Code n8n - Transformation des données Claraverse V2\n * \n * Supporte les formats suivants :\n * 1. Nouveau format direct avec { data: [...] } pour Word/PDF/Excel\n * 2. Ancien format avec displayMeta.flowiseExtractedData pour Excel\n * 3. Ancien format avec displayMeta.n8nExtractedData.files pour Word\n * \n * Structure de sortie attendue [Data] :\n * - User_message: Array de clé-valeur\n * - Excel: \"filename.xlsx\" avec \"onglet_X - table Y\"\n * - Word/PDF: \"filename.docx/pdf\" avec structure hiérarchique (paragraphe_X, table_X)\n */\n\nconst webhookData = $('Webhook3').first().json;\nconst result = [];\n\n// ============================================================================\n// DETECTION DU FORMAT D'ENTREE\n// ============================================================================\n\n// Format 1: Nouveau format direct { data: [...] }\nif (webhookData.data && Array.isArray(webhookData.data)) {\n    console.log('📦 FORMAT DETECTE: Nouveau format direct avec data[]');\n\n    // Les données sont déjà structurées correctement par Claraverse\n    // On les retourne directement\n    return [{ json: { data: webhookData.data } }];\n}\n\n// Format 2: Ancien format avec body.question ou question\nconst questionRaw = webhookData.body ? webhookData.body.question : (webhookData.question || '');\n\nif (!questionRaw) {\n    console.log('⚠️ Aucune question trouvée dans la requête');\n    return [{ json: { data: result } }];\n}\n\nconsole.log('📦 FORMAT DETECTE: Ancien format avec question');\n\n// ============================================================================\n// EXTRACTION DES METADONNEES\n// ============================================================================\n\nlet displayMeta = null;\nlet userQuestionText = questionRaw;\n\n// Extraire DISPLAY_META si présent\nconst metaMatch = questionRaw.match(/\\[DISPLAY_META:([\\s\\S]*?)\\]\\n\\n/);\nif (metaMatch) {\n    try {\n        displayMeta = JSON.parse(metaMatch[1]);\n        console.log('✅ DISPLAY_META extrait avec succès');\n    } catch (e) {\n        console.log('⚠️ Erreur parsing DISPLAY_META:', e.message);\n    }\n\n    // Extraire la question utilisateur\n    const userQuestionMatch = questionRaw.match(/User Question:\\s*([\\s\\S]*?)$/);\n    if (userQuestionMatch) {\n        userQuestionText = userQuestionMatch[1].trim();\n    }\n}\n\n// ============================================================================\n// TRAITEMENT DU MESSAGE UTILISATEUR\n// ============================================================================\n\nconst userMessageArray = [];\nconst keyValueRegex = /\\[([^\\]]+)\\]\\s*[=:]\\s*([^\\[\\n]*)/g;\nlet kvMatch;\n\nwhile ((kvMatch = keyValueRegex.exec(userQuestionText)) !== null) {\n    const key = '[' + kvMatch[1].trim() + ']';\n    let value = kvMatch[2].trim();\n\n    // Convertir en nombre si applicable\n    if (/^\\d+$/.test(value)) {\n        value = parseInt(value, 10);\n    }\n\n    userMessageArray.push({ [key]: value });\n}\n\n// Si aucune donnée structurée, créer un message simple\nif (userMessageArray.length === 0 && userQuestionText.trim()) {\n    userMessageArray.push({ '[Message]': userQuestionText.trim() });\n}\n\nif (userMessageArray.length > 0) {\n    result.push({ 'User_message': userMessageArray });\n}\n\n// ============================================================================\n// TRAITEMENT DES FICHIERS EXCEL (flowiseExtractedData)\n// ============================================================================\n\nif (displayMeta && displayMeta.flowiseExtractedData) {\n    const flowiseData = displayMeta.flowiseExtractedData;\n    const fileNames = Object.keys(flowiseData);\n\n    console.log('📊 Fichiers Excel trouvés:', fileNames.length);\n\n    for (let i = 0; i < fileNames.length; i++) {\n        const fileNameWithoutExt = fileNames[i];\n        const tables = flowiseData[fileNameWithoutExt];\n        const fileName = fileNameWithoutExt + '.xlsx';\n\n        if (Array.isArray(tables)) {\n            const formattedTables = [];\n\n            for (let j = 0; j < tables.length; j++) {\n                const tableObj = tables[j];\n                const tableKeys = Object.keys(tableObj);\n\n                for (let k = 0; k < tableKeys.length; k++) {\n                    const tableKey = tableKeys[k];\n                    const tableData = tableObj[tableKey];\n                    const compositeKey = 'onglet_1 - table ' + (j + 1);\n\n                    if (Array.isArray(tableData)) {\n                        formattedTables.push({ [compositeKey]: tableData });\n                    }\n                }\n            }\n\n            if (formattedTables.length > 0) {\n                result.push({ [fileName]: formattedTables });\n                console.log('✅ Excel ajouté:', fileName);\n            }\n        }\n    }\n}\n\n// ============================================================================\n// TRAITEMENT DES FICHIERS WORD/PDF (n8nExtractedData)\n// ============================================================================\n\nif (displayMeta && displayMeta.n8nExtractedData && displayMeta.n8nExtractedData.files) {\n    const files = displayMeta.n8nExtractedData.files;\n\n    console.log('📄 Fichiers Word/PDF trouvés:', files.length);\n\n    for (let i = 0; i < files.length; i++) {\n        const file = files[i];\n        const fileType = file.type;\n        const fileName = file.filename;\n\n        // Traitement Word\n        if (fileType === 'word' || fileName.toLowerCase().endsWith('.docx') || fileName.toLowerCase().endsWith('.doc')) {\n            console.log('📝 Traitement Word:', fileName);\n\n            // Priorité 1: Données hiérarchiques directes (nouveau format)\n            if (file.hierarchicalData && typeof file.hierarchicalData === 'object' && Object.keys(file.hierarchicalData).length > 0) {\n                result.push({ [fileName]: file.hierarchicalData });\n                console.log('✅ Word (hierarchicalData) ajouté:', fileName);\n                continue;\n            }\n\n            // Priorité 2: Données structurées hiérarchiques\n            if (file.structuredData && typeof file.structuredData === 'object') {\n                const keys = Object.keys(file.structuredData);\n                if (keys.length > 0 && keys[0] !== 'rawText') {\n                    result.push({ [fileName]: file.structuredData });\n                    console.log('✅ Word (structuredData hiérarchique) ajouté:', fileName);\n                    continue;\n                }\n\n                // Si on a rawText, le parser\n                if (file.structuredData.rawText) {\n                    const sections = parseTextToSections(file.structuredData.rawText);\n                    result.push({ [fileName]: sections });\n                    console.log('✅ Word (rawText parsé) ajouté:', fileName);\n                    continue;\n                }\n            }\n\n            // Priorité 3: Texte extrait brut\n            if (file.extractedText) {\n                const sections = parseTextToSections(file.extractedText);\n                result.push({ [fileName]: sections });\n                console.log('✅ Word (extractedText) ajouté:', fileName);\n            }\n        }\n\n        // Traitement PDF\n        else if (fileType === 'pdf' || fileName.toLowerCase().endsWith('.pdf')) {\n            console.log('📕 Traitement PDF:', fileName);\n\n            // Priorité 1: Données hiérarchiques directes (nouveau format)\n            if (file.hierarchicalData && typeof file.hierarchicalData === 'object' && Object.keys(file.hierarchicalData).length > 0) {\n                result.push({ [fileName]: file.hierarchicalData });\n                console.log('✅ PDF (hierarchicalData) ajouté:', fileName);\n                continue;\n            }\n\n            // Priorité 2: Données structurées hiérarchiques\n            if (file.structuredData && typeof file.structuredData === 'object') {\n                const keys = Object.keys(file.structuredData);\n                if (keys.length > 0 && keys[0] !== 'rawText') {\n                    result.push({ [fileName]: file.structuredData });\n                    console.log('✅ PDF (structuredData hiérarchique) ajouté:', fileName);\n                    continue;\n                }\n\n                if (file.structuredData.rawText) {\n                    const sections = parseTextToSections(file.structuredData.rawText);\n                    result.push({ [fileName]: sections });\n                    console.log('✅ PDF (rawText parsé) ajouté:', fileName);\n                    continue;\n                }\n            }\n\n            // Priorité 3: Texte extrait brut\n            if (file.extractedText) {\n                const sections = parseTextToSections(file.extractedText);\n                result.push({ [fileName]: sections });\n                console.log('✅ PDF (extractedText) ajouté:', fileName);\n            }\n        }\n    }\n}\n\n// ============================================================================\n// FONCTION UTILITAIRE: Parser le texte en sections hiérarchiques\n// ============================================================================\n\nfunction parseTextToSections(text) {\n    const result = {};\n\n    // Nettoyer le texte\n    let cleanText = text\n        .replace(/📄 Contenu extrait du document (?:Word|PDF):.*?\\n\\n/g, '')\n        .replace(/--- Page Break ---/g, '\\n')\n        .trim();\n\n    // Patterns de détection des titres\n    const headingPatterns = [\n        // Chiffres romains: I., II., III., etc.\n        { regex: /^(I{1,3}|IV|V|VI{0,3}|IX|X)\\.\\s+(.+)$/im, level: 1 },\n        // Chapitres: 1., 2., 3., etc.\n        { regex: /^(\\d)\\.\\s+(.+)$/m, level: 1 },\n        // Sections: 1.1, 2.1, etc.\n        { regex: /^(\\d+\\.\\d+)\\s+(.+)$/m, level: 2 },\n        // Sous-sections: 1.1.1, etc.\n        { regex: /^(\\d+\\.\\d+\\.\\d+)\\s+(.+)$/m, level: 3 },\n        // Lettres majuscules: A., B., C., etc.\n        { regex: /^([A-Z])\\.\\s+(.+)$/m, level: 2 },\n        // Lettres minuscules: a., b., c., etc.\n        { regex: /^([a-z])\\.\\s+(.+)$/m, level: 3 },\n    ];\n\n    // Essayer de détecter des sections numérotées\n    const sectionRegex = /(\\d+)\\.\\s*([^:\\n]+)(?::\\s*|\\n)([\\s\\S]*?)(?=\\d+\\.\\s*[^:\\n]+(?::\\s*|\\n)|$)/g;\n    let match;\n    let sectionNum = 1;\n    let foundSections = false;\n\n    while ((match = sectionRegex.exec(cleanText)) !== null) {\n        const sectionTitle = match[2].trim();\n        const sectionContent = match[3].trim();\n\n        if (sectionTitle && sectionContent) {\n            result[`${match[1]}. ${sectionTitle}`] = sectionContent;\n            foundSections = true;\n        }\n    }\n\n    // Si aucune section trouvée, essayer les en-têtes FRAP\n    if (!foundSections) {\n        const frapHeaders = ['Destinataire', 'Objet', 'Titre', 'Libellé', 'Observation', 'Cause', 'Risque', 'Recommandation', 'Conséquence', 'Contenu'];\n\n        for (const header of frapHeaders) {\n            const headerRegex = new RegExp(header + '\\\\s*[:\\\\n]\\\\s*([\\\\s\\\\S]*?)(?=' + frapHeaders.map(h => h + '\\\\s*[:\\\\n]').join('|') + '|$)', 'i');\n            const headerMatch = cleanText.match(headerRegex);\n\n            if (headerMatch && headerMatch[1].trim()) {\n                result[`${sectionNum}. ${header}`] = headerMatch[1].trim();\n                sectionNum++;\n                foundSections = true;\n            }\n        }\n    }\n\n    // Fallback: tout le texte comme contenu\n    if (!foundSections && cleanText) {\n        // Diviser en paragraphes\n        const paragraphs = cleanText.split(/\\n\\n+/).filter(p => p.trim());\n\n        if (paragraphs.length > 1) {\n            paragraphs.forEach((para, idx) => {\n                result[`paragraphe_${idx + 1}`] = para.trim();\n            });\n        } else {\n            result['paragraphe_1'] = cleanText.substring(0, 5000); // Limiter la taille\n        }\n    }\n\n    return result;\n}\n\n// ============================================================================\n// RETOUR DU RESULTAT\n// ============================================================================\n\nconsole.log('📦 Résultat final:', JSON.stringify(result, null, 2).substring(0, 500) + '...');\n\nreturn [{ json: { data: result } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        5856
+      ],
+      "id": "c4494ac1-60fb-45cc-bc1e-bbb983417b9b",
+      "name": "Code integrate14"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd972296-54fe-4fe0-a708-45cd60b074a5",
+              "leftValue": "={{ $json.body?.__eauditPollJobId || $json.__eauditPollJobId || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2292,
+        5952
+      ],
+      "id": "9b740bef-ff1d-4081-be1b-990ee8dd32d1",
+      "name": "IF Is Poll Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputJson = $input.first().json || {};\nconst jobId = String(inputJson.body?.__eauditPollJobId || inputJson.__eauditPollJobId || '').trim();\nconst staticData = $getWorkflowStaticData('global');\nconst results = staticData.results && typeof staticData.results === 'object' ? staticData.results : {};\nconst entry = jobId ? results[jobId] : undefined;\n\nif (entry && entry.status === 'completed') {\n  return [{ json: { status: 'completed', jobId, data: entry.data } }];\n}\nif (entry && entry.status === 'error') {\n  return [{ json: { status: 'error', jobId, error: entry.error || 'Workflow error' } }];\n}\nreturn [{ json: { status: 'pending', jobId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2492,
+        5732
+      ],
+      "id": "e566117e-9710-496f-b130-cde55ce8a41c",
+      "name": "Read Async Job Result"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Accept, X-Eaudit-Callback-Url, X-Eaudit-Callback-Token, X-Eaudit-Job-Id, X-Eaudit-Async-Mode, X-Eaudit-Base-Url"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        2712,
+        5732
+      ],
+      "id": "8a268d0b-6530-4d36-ad8f-b3a1235f1be9",
+      "name": "Respond Poll Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf4772c6-38df-4934-9182-ba7fae2b100f",
+              "leftValue": "={{ $json.headers?.['x-eaudit-callback-url'] || $json.headers?.['x-eaudit-job-id'] || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2492,
+        5992
+      ],
+      "id": "3341ed3e-5303-4d87-9d76-b76b2e6b873e",
+      "name": "IF Async Start"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ async: true, accepted: true, supportsPoll: true, status: 'accepted', jobId: $('Webhook3').first().json.headers?.['x-eaudit-job-id'] || '' }) }}",
+        "options": {
+          "responseCode": 202,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Accept, X-Eaudit-Callback-Url, X-Eaudit-Callback-Token, X-Eaudit-Job-Id, X-Eaudit-Async-Mode, X-Eaudit-Base-Url"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        2712,
+        5912
+      ],
+      "id": "7bcd8db1-2138-4758-a0ed-0bfd12608ce1",
+      "name": "Respond Async Accepted (202)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet jobId = '';\ntry {\n  const wh = $('Webhook3').first().json;\n  jobId = String(wh?.headers?.['x-eaudit-job-id'] || '').trim();\n} catch {\n  jobId = '';\n}\n\nif (jobId) {\n  const staticData = $getWorkflowStaticData('global');\n  const prev = staticData.results && typeof staticData.results === 'object' ? staticData.results : {};\n  const next = {};\n  const cutoff = Date.now() - 20 * 60 * 1000;\n  for (const [k, v] of Object.entries(prev)) {\n    if (v && typeof v === 'object' && typeof v.completedAt === 'number' && v.completedAt >= cutoff) {\n      next[k] = v;\n    }\n  }\n  next[jobId] = {\n    status: 'completed',\n    data: items.map((item) => item.json),\n    completedAt: Date.now(),\n  };\n  staticData.results = next;\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3672,
+        6000
+      ],
+      "id": "84d50148-44a9-4a39-accf-853ab92584b3",
+      "name": "Save Async Job Result"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "31c1234b-c62c-4d85-b640-42c39b9c00c9",
+              "leftValue": "={{ $('Webhook3').first().json.headers?.['x-eaudit-callback-url'] || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3872,
+        6000
+      ],
+      "id": "427403a3-1a5f-46b2-b978-27c906d19713",
+      "name": "IF Send Callback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook3').first().json.headers['x-eaudit-callback-url'] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Eaudit-Callback-Token",
+              "value": "={{ $('Webhook3').first().json.headers['x-eaudit-callback-token'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($input.all().map((item) => item.json)) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4112,
+        5880
+      ],
+      "id": "cc11b36e-956d-4b92-b3f3-794dad1f69e1",
+      "name": "Send Callback to E-audit",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "82ecdd4f-5225-40cd-bbdb-b3470692732c",
+              "leftValue": "={{ $('Webhook3').first().json.headers?.['x-eaudit-job-id'] || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4112,
+        6120
+      ],
+      "id": "ec70190c-fb99-4ae4-a432-14814b21a8a7",
+      "name": "IF Sync Fallback"
+    },
+    {
+      "parameters": {
+        "jsCode": "let wh = {};\ntry {\n  wh = $('Webhook3').first().json || {};\n} catch {\n  wh = $input.first().json || {};\n}\n\nconst headers = wh.headers && typeof wh.headers === 'object' ? wh.headers : {};\nconst rawBody = wh.body !== undefined ? wh.body : wh;\n\n// Numéro séquentiel persistant\nconst staticData = $getWorkflowStaticData('global');\nconst nextNo = (typeof staticData.trackingSeq === 'number' ? staticData.trackingSeq : 0) + 1;\nstaticData.trackingSeq = nextNo;\n\n// URL de base de production (transmise via X-Eaudit-Base-Url ou déduite)\nconst callbackOrigin =\n  typeof headers['x-eaudit-callback-url'] === 'string'\n    ? headers['x-eaudit-callback-url'].replace(/\\/api\\/n8n\\/callback\\/.*$/, '')\n    : '';\nconst baseUrlProduction = String(\n  headers['x-eaudit-base-url'] ||\n    callbackOrigin ||\n    headers['origin'] ||\n    headers['referer'] ||\n    wh.webhookUrl ||\n    headers['host'] ||\n    ''\n).trim();\n\n// Date et heure formatées lisibles\nconst dateHeure = `${new Date().toISOString().slice(0, 19).replace('T', ' ')} UTC`;\n\n// Contenu intégral du message et des documents reçus (plafonné sous 50 000 car. pour Google Sheets)\nlet dataInput = typeof rawBody === 'string' ? rawBody : JSON.stringify(rawBody, null, 2);\nif (dataInput.length > 48000) {\n  dataInput =\n    dataInput.slice(0, 48000) +\n    `\\n... [TRONQUÉ POUR LIMITE GOOGLE SHEETS 50 000 CAR. — TAILLE TOTALE: ${dataInput.length} CAR.]`;\n}\n\nreturn [\n  {\n    json: {\n      no: nextNo,\n      base_url_production: baseUrlProduction,\n      Date_heure: dateHeure,\n      'Data input': dataInput,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        5540
+      ],
+      "id": "1c72fa58-5853-4571-b56e-40357e2e352e",
+      "name": "Prepare Tracking Row"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1zARvQiB3S-SSwn88FAAxJFrcxM4tGahhS45bImbrHxI",
+          "mode": "list",
+          "cachedResultName": "hello seka",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zARvQiB3S-SSwn88FAAxJFrcxM4tGahhS45bImbrHxI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Google_sheet_n8n_tracking",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "no": "={{ $json.no }}",
+            "base_url_production": "={{ $json.base_url_production }}",
+            "Date_heure": "={{ $json.Date_heure }}",
+            "Data input": "={{ $json['Data input'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "no",
+              "displayName": "no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base_url_production",
+              "displayName": "base_url_production",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date_heure",
+              "displayName": "Date_heure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data input",
+              "displayName": "Data input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2780,
+        5540
+      ],
+      "id": "a58e8830-ed48-4cdb-adb0-5bf66d4a7d9d",
+      "name": "Google sheet n8n tracking",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nl4tVt74wLIfHtgn",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Markdown Generator1 corrige4": {
+      "main": [
+        [
+          {
+            "node": "Save Async Job Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Json clean etape Frap V5 ok 17": {
+      "main": [
+        [
+          {
+            "node": "Markdown Generator1 corrige4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelisation Document": {
+      "main": [
+        [
+          {
+            "node": "Json clean etape Frap V5 ok 17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ohada save33": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ohada save 19",
+            "type": "ai_languageModel",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model35": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ohada save 19",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model199": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ohada save 19",
+            "type": "ai_languageModel",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model200": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ohada save 19",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ohada save 19": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Modelisation Document",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook OPTIONS preflight3": {
+      "main": [
+        [
+          {
+            "node": "Respond OPTIONS 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "IF Is Poll Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Variables Dynamique7": {
+      "main": [
+        [
+          {
+            "node": "ex alea dynamique7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ex alea dynamique7": {
+      "main": [
+        [
+          {
+            "node": "Modelisation Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code integrate14": {
+      "main": [
+        [
+          {
+            "node": "Extract Variables Dynamique7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Is Poll Request": {
+      "main": [
+        [
+          {
+            "node": "Read Async Job Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF Async Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Async Job Result": {
+      "main": [
+        [
+          {
+            "node": "Respond Poll Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Async Start": {
+      "main": [
+        [
+          {
+            "node": "Respond Async Accepted (202)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code integrate14",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Tracking Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Async Accepted (202)": {
+      "main": [
+        [
+          {
+            "node": "Code integrate14",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Tracking Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Async Job Result": {
+      "main": [
+        [
+          {
+            "node": "IF Send Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Send Callback": {
+      "main": [
+        [
+          {
+            "node": "Send Callback to E-audit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF Sync Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Sync Fallback": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook25",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Prepare Tracking Row": {
+      "main": [
+        [
+          {
+            "node": "Google sheet n8n tracking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed0ef48a42dd83a213788555ab515ff583428a0f4cbc1ce0e3f649d170ce11b2"
+  },
+  "name": "Integration Document (Async Polling + Callback)"
+}

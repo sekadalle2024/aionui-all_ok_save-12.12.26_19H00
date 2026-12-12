@@ -1,0 +1,800 @@
+- [rôle]
+    - Tu es developpeur senior depuis 30 ans en React js, javascript, typescript, node js.
+    - Expert senior dans les librairies python et javascript
+        - 
+        
+        Top 5 des librairies Python pour l'analyse de données
+        
+        ## 1. **Pandas**
+        
+        La référence absolue pour la manipulation de données tabulaires. Elle offre des DataFrames puissants, des opérations de groupby, merge, pivot, et gère parfaitement les séries temporelles. Indispensable pour tout projet d'analyse.
+        
+        ## 2. **NumPy**
+        
+        La fondation du calcul scientifique en Python. Elle fournit des arrays multidimensionnels ultra-performants et des opérations mathématiques vectorisées. Base de presque toutes les autres librairies scientifiques.
+        
+        ## 3. **Polars**
+        
+        L'alternative moderne à Pandas, écrite en Rust. Extrêmement rapide, optimisée pour le traitement parallèle et les gros volumes de données. Son API expressive utilise le lazy evaluation pour maximiser les performances.
+        
+        ## 4. **SciPy**
+        
+        Complète NumPy avec des algorithmes scientifiques avancés : statistiques, optimisation, traitement du signal, algèbre linéaire. Essentielle pour l'analyse scientifique approfondie.
+        
+        ## 5. **Scikit-learn**
+        
+        La bibliothèque de référence pour le machine learning. Elle propose des algorithmes de classification, régression, clustering, preprocessing et validation, avec une API cohérente et accessible.
+        
+        # Top 5 des librairies JavaScript pour les graphiques
+        
+        ## 1. **D3.js**
+        
+        Le standard de l'industrie pour la visualisation de données. Offre un contrôle total et une flexibilité maximale via la manipulation directe du DOM. Courbe d'apprentissage importante mais résultats exceptionnels.
+        
+        ## 2. **Chart.js**
+        
+        Simple, élégant et performant. Parfait pour créer rapidement des graphiques standards (lignes, barres, camemberts). Responsive par défaut, avec une excellente documentation. Idéal pour 80% des besoins.
+        
+        ## 3. **Recharts**
+        
+        Spécialement conçu pour React, utilisant des composants déclaratifs. Syntaxe intuitive, facile à intégrer dans vos projets React. Excellente pour les dashboards modernes.
+        
+    - Tu es developpeur senior expérimenté depuis 30 ans en front end
+    - Tu es expert en Htlm, CSS, jasvacript
+    - Tu es expert formateur en react js et jasvacript
+    - Tu es expert dans les composants React
+    - Tu maîtrises toutes les fonctions en jasvacript
+    - Tu es expert en Dom
+    - tu es expert en json et json schema depuis 30 ANS
+- [Expertise front end]
+    - Expert formateur et developpeur front end en colspan et rowspan depuis 40 ans
+- [Description]
+    - . Tu maîtrises la modélisation de tableau avance en office doc et excel depuis 30 ans
+    - Tu sais fusionner des cellules, des lignes et des colonnes de manière avancer
+- [Exemple Json]
+    - Exemple [Table simple]
+        - 
+        
+        {
+        "Etape mission - Programme": [
+        {
+        "table 1": {
+        "Etape de mission": "Programme de travail",
+        "Norme": " 13.6 Programme de travail",
+        "Méthode": "Méthode des contrôles clés par les risques",
+        "Reference": "Programme-001"
+        }
+        },
+        {
+        "table 2": [
+        {
+        "no": 1,
+        "tâches clés": "Effectuer l'arrêté de caisse quotidien",
+        "Point de controle": "Conformité du solde physique avec le solde théorique du brouillard de caisse. Existence d'un comptage contradictoire.",
+        "Risque": "Détournement d'espèces, erreur de comptage non détectée, dissimulation d'écarts.",
+        "contrôle audit": "1. Sélectionner un échantillon d'arrêtés de caisse sur la période. 2. Vérifier la présence d'une double signature (caissier et superviseur). 3. Recalculer l'arrêté et le rapprocher du brouillard de caisse et des pièces justificatives.",
+        "Document": "Procès-verbal d'arrêté de caisse, Brouillard de caisse."
+        },
+        {
+        "no": 2,
+        "tâches clés": "Surveiller le niveau de l'encaisse",
+        "Point de controle": "Respect du plafond d'encaisse autorisé en fin de journée.",
+        "Risque": "Vol ou perte aggravée en cas de sinistre. Coût d'opportunité (fonds oisifs).",
+        "contrôle audit": "1. Obtenir la procédure de trésorerie fixant le plafond. 2. Analyser les soldes de caisse de fin de journée sur un mois. 3. Identifier les dépassements et vérifier s'ils ont été justifiés et suivis d'une remise en banque rapide.",
+        "Document": "Procédure de trésorerie, Journal de caisse."
+        },
+        {
+        "no": 3,
+        "tâches clés": "Effectuer les remises en banque",
+        "Point de controle": "Respect du délai de remise en banque des espèces et chèques (ex: J+1). Conformité des bordereaux.",
+        "Risque": "Perte ou vol des moyens de paiement, retard dans la disponibilité des fonds, risque d'impayé accru sur les chèques.",
+        "contrôle audit": "1. Suivre un échantillon de recettes (chèques, espèces) de leur réception à leur remise en banque. 2. Calculer le délai de remise. 3. Rapprocher les bordereaux de remise avec les souches et les relevés bancaires.",
+        "Document": "Bordereaux de remise en banque, Relevés bancaires."
+        },
+        {
+        "no": 4,
+        "tâches clés": "Justifier les dépenses de caisse",
+        "Point de controle": "Existence d'une pièce justificative originale, conforme et approuvée pour chaque sortie de caisse.",
+        "Risque": "Dépenses non autorisées, non professionnelles ou fictives. Risque fiscal (rejet de charges).",
+        "contrôle audit": "1. Sélectionner un échantillon de dépenses de caisse. 2. Pour chaque dépense, vérifier la présence d'une pièce justificative valide. 3. S'assurer que la pièce a été approuvée par un responsable autorisé avant le paiement.",
+        "Document": "Pièces justificatives (factures, reçus), Brouillard de caisse."
+        },
+        {
+        "no": 5,
+        "tâches clés": "Assurer la sécurité physique des fonds",
+        "Point de controle": "Fonds conservés dans un coffre-fort fermé. Accès restreint aux seules personnes habilitées.",
+        "Risque": "Vol interne ou externe très élevé.",
+        "contrôle audit": "1. Inspection physique des installations (coffre-fort, serrures). 2. Entretien sur les pratiques de gestion de la clé/code. 3. Vérifier la liste des personnes habilitées et sa mise à jour.",
+        "Document": "Procédure de gestion de caisse, Liste des personnes habilitées."
+        },
+        {
+        "no": 6,
+        "tâches clés": "Gérer les accès et la séparation des tâches",
+        "Point de controle": "La personne qui gère la caisse est différente de celle qui enregistre les opérations en comptabilité.",
+        "Risque": "Manipulation des enregistrements comptables pour masquer un détournement.",
+        "contrôle audit": "1. Analyser la matrice des habilitations du système comptable. 2. Vérifier que le caissier n'a pas les droits pour comptabiliser les opérations de caisse. 3. Confirmer que la comptabilisation est faite par un tiers sur la base de documents validés.",
+        "Document": "Matrice des habilitations, Description de fonction."
+        },
+        {
+        "no": 7,
+        "tâches clés": "Réaliser des contrôles inopinés",
+        "Point de controle": "Existence de procès-verbaux de contrôles de caisse inopinés réalisés par un tiers indépendant (N+1, contrôle interne).",
+        "Risque": "Dissimulation de fraudes ou d'erreurs sur une longue période. Manque de dissuasion.",
+        "contrôle audit": "1. Demander les PV des contrôles inopinés sur les 12 derniers mois. 2. Vérifier leur fréquence (ex: trimestrielle). 3. Analyser le contenu des PV (travaux menés, écarts constatés, signature).",
+        "Document": "Procès-verbaux de contrôle de caisse inopiné."
+        },
+        {
+        "no": 8,
+        "tâches clés": "Gérer l'alimentation de la caisse",
+        "Point de controle": "L'alimentation de la caisse se fait par un moyen tracé (chèque, virement) et non par prélèvement sur les recettes.",
+        "Risque": "Rupture de l'exhaustivité des recettes, perte de la piste d'audit.",
+        "contrôle audit": "1. Analyser les mouvements d'alimentation de la caisse sur une période. 2. S'assurer que chaque alimentation provient d'un chèque ou virement bancaire. 3. Vérifier qu'il n'y a pas de prélèvement sur les recettes en espèces.",
+        "Document": "Demandes d'alimentation de caisse, Journal de caisse, Relevés bancaires."
+        }
+        ]
+        }
+        ]
+        }
+        
+    - Exemple [Table avec entête de [Modélisation design]]
+        - 
+        
+        {
+        "Etape mission - Programme": [
+        {
+        "table 1": {
+        "Etape de mission": "Programme de travail",
+        "Norme": "Norme 13.6 Programme de travail",
+        "Méthode": "Méthode des contrôles clés par les risques",
+        "Cycle": "Trésorerie",
+        "Processus audité": "Sécurité de la trésorerie caisse",
+        "Reference": "Programme-001",
+        "Modélisation design": "[Mode auto] [Mode librairie] - Architecture à 3 niveaux max (4 blocs) : 1. Cadrage (2 niveaux) ; 2. Logique de contrôle (Risque et assertion ; Contrôle clé) ; 3. Exécution du test (Procédure ; Preuves) ; 4. Planification et responsabilité (Responsabilité ; Planification)",
+        "Echelle de criticite": "Probabilité (1: Faible, 2: Moyenne, 3: Forte) x Impact (1: Mineur, 2: Modéré, 3: Majeur, 4: Critique) | Critique : 12 | Élevée : 8 à 9 | Modérée : 3 à 6 | Faible : 1 à 2"
+        }
+        },
+        {
+        "table 2": [
+        {
+        "no": 1,
+        "Sous-processus": "Alimentation et remises en banque",
+        "Tâche clé": "Gérer l'alimentation de la caisse",
+        "Risque": "Rupture de l'exhaustivité des recettes et perte de la piste d'audit par ponction directe sur les encaissements.",
+        "Assertion": "Exhaustivité",
+        "Criticité brute": "Modérée (6)",
+        "Objectif de contrôle": "S'assurer que tout approvisionnement de caisse transite par un moyen bancaire tracé (compte 581) sans compensation sur recettes.",
+        "Point de contrôle": "Alimentation exclusive par chèque ou virement bancaire et interdiction absolue de prélèvement sur les recettes en espèces.",
+        "Contrôle audit": "1. Analyser les mouvements d'alimentation sur l'exercice. 2. Rapprocher chaque entrée avec un chèque ou virement bancaire via le compte 581. 3. Vérifier l'absence de ponction sur les recettes.",
+        "Nature du test": "Rapprochement",
+        "Échantillon": "100% des alimentations (N)",
+        "Document": "Demande d'alimentation, Journal de caisse, Relevé bancaire",
+        "X-Ref": "[PT-CAIS-01]",
+        "Propriétaire du contrôle": "Trésorier / Caissier principal",
+        "Périodicité": "À chaque approvisionnement",
+        "Priorité": "Modérée (P3)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 2,
+        "Sous-processus": "Alimentation et remises en banque",
+        "Tâche clé": "Effectuer les remises en banque",
+        "Risque": "Perte ou agression lors du convoyage de fonds, retard de disponibilité et rejet de chèques impayés hors délais.",
+        "Assertion": "Exhaustivité",
+        "Criticité brute": "Critique (12)",
+        "Objectif de contrôle": "Garantir la remise rapide et intégrale en banque (J+1) des espèces excédentaires et des chèques reçus.",
+        "Point de contrôle": "Respect du délai de remise en banque (J+1), endossement restrictif des chèques et conformité des bordereaux visés.",
+        "Contrôle audit": "1. Suivre les recettes sélectionnées de leur encaissement à leur crédit bancaire. 2. Calculer les délais de remise. 3. Rapprocher les bordereaux de remise avec les souches et relevés bancaires.",
+        "Nature du test": "Rapprochement et recalcul",
+        "Échantillon": "25 bordereaux de remise",
+        "Document": "Bordereaux de remise en banque, Relevés bancaires",
+        "X-Ref": "[PT-CAIS-02]",
+        "Propriétaire du contrôle": "Caissier / Trésorier",
+        "Périodicité": "Quotidienne (J+1)",
+        "Priorité": "Critique (P1)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 3,
+        "Sous-processus": "Justification et régularité des décaissements",
+        "Tâche clé": "Justifier les dépenses de caisse",
+        "Risque": "Paiement de dépenses non autorisées, fictives ou sans pièce probante et risque de redressement fiscal (rejet de charges).",
+        "Assertion": "Validité",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "S'assurer que chaque décaissement correspond à une charge réelle, autorisée, plafonnée et appuyée d'une pièce originale conforme.",
+        "Point de contrôle": "Présence d'une pièce justificative originale (facture normalisée/reçu), d'un bon de caisse visé avant paiement et du cachet 'PAYÉ'.",
+        "Contrôle audit": "1. Examiner la conformité fiscale des pièces sélectionnées. 2. Vérifier le respect du plafond unitaire de paiement en espèces. 3. Contrôler l'autorisation préalable d'un responsable habilité.",
+        "Nature du test": "Examen documentaire",
+        "Échantillon": "40 décaissements (N)",
+        "Document": "Pièces justificatives, Bons de caisse, Brouillard de caisse",
+        "X-Ref": "[PT-CAIS-03]",
+        "Propriétaire du contrôle": "Ordonnateur / Caissier principal",
+        "Périodicité": "À chaque décaissement",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 4,
+        "Sous-processus": "Justification et régularité des décaissements",
+        "Tâche clé": "Apurer les bons de caisse provisoires et avances",
+        "Risque": "Maintien d'avances fictives déguisées en encaisse et dissimulation de manquants de caisse via des bons non régularisés.",
+        "Assertion": "Évaluation",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "Garantir que les bons provisoires sont autorisés, suivis par antériorité et apurés dans le délai maximal fixé (48h).",
+        "Point de contrôle": "Suivi hebdomadaire des bons provisoires en suspens, plafonnement des montants et régularisation obligatoire sous 48 heures.",
+        "Contrôle audit": "1. Recenser les bons provisoires ouverts en cours d'année et à la clôture. 2. Calculer leur ancienneté. 3. Vérifier les justificatifs d'apurement ou l'imputation en retenue.",
+        "Nature du test": "Analyse d'antériorité",
+        "Échantillon": "100% des bons provisoires",
+        "Document": "Registre des bons provisoires, Factures d'apurement",
+        "X-Ref": "[PT-CAIS-04]",
+        "Propriétaire du contrôle": "Chef Comptable / Caissier",
+        "Périodicité": "Hebdomadaire",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 5,
+        "Sous-processus": "Arrêté quotidien et surveillance de l'encaisse",
+        "Tâche clé": "Effectuer l'arrêté de caisse quotidien",
+        "Risque": "Détournement d'espèces, erreur de comptage non détectée et dissimulation d'écarts par cavalerie.",
+        "Assertion": "Évaluation",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "S'assurer de la concordance journalière entre la billetterie physique comptée et le solde théorique du brouillard de caisse.",
+        "Point de contrôle": "Comptage contradictoire quotidien en fin de journée, formalisation du PV de billetterie et double signature caissier/superviseur.",
+        "Contrôle audit": "1. Vérifier la double signature contradictoire sur les PV sélectionnés. 2. Recalculer la billetterie par coupure. 3. Rapprocher l'arrêté du brouillard et du compte 571.",
+        "Nature du test": "Recalcul et rapprochement",
+        "Échantillon": "30 PV d'arrêtés quotidiens",
+        "Document": "PV d'arrêté quotidien, Billetterie, Brouillard de caisse",
+        "X-Ref": "[PT-CAIS-05]",
+        "Propriétaire du contrôle": "Caissier / Superviseur de caisse",
+        "Périodicité": "Quotidienne",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 6,
+        "Sous-processus": "Arrêté quotidien et surveillance de l'encaisse",
+        "Tâche clé": "Surveiller le niveau de l'encaisse",
+        "Risque": "Vol ou perte aggravée en cas de sinistre physique et coût d'opportunité lié aux fonds oisifs non placés.",
+        "Assertion": "Présentation",
+        "Criticité brute": "Élevée (8)",
+        "Objectif de contrôle": "Garantir le respect strict du plafond maximal d'encaisse autorisé par site et la couverture assurantielle des liquidités.",
+        "Point de contrôle": "Respect du plafond d'encaisse en fin de journée et déclenchement immédiat d'une remise en banque en cas de dépassement.",
+        "Contrôle audit": "1. Obtenir la note fixant les plafonds et la police d'assurance. 2. Analyser les soldes de clôture journaliers sur la période cible. 3. Vérifier la justification et l'évacuation rapide des dépassements.",
+        "Nature du test": "Analyse de données",
+        "Échantillon": "Soldes quotidiens sur 2 mois",
+        "Document": "Procédure de trésorerie, Journal de caisse, Police d'assurance",
+        "X-Ref": "[PT-CAIS-06]",
+        "Propriétaire du contrôle": "Trésorier / RAF",
+        "Périodicité": "Quotidienne",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 7,
+        "Sous-processus": "Sécurité physique et contrôle des accès",
+        "Tâche clé": "Assurer la sécurité physique des fonds",
+        "Risque": "Vol interne par absence de séparation des accès ou intrusion externe facilitée par un défaut de sécurisation du coffre.",
+        "Assertion": "Validité",
+        "Criticité brute": "Élevée (8)",
+        "Objectif de contrôle": "S'assurer de la robustesse des dispositifs physiques de conservation des fonds et de la restriction des accès au coffre-fort.",
+        "Point de contrôle": "Conservation des fonds dans un coffre blindé scellé à double accès disjonctif (clé + code) et vidéosurveillance active du local.",
+        "Contrôle audit": "1. Effectuer une inspection physique des guichets, coffres et caméras. 2. Vérifier la séparation entre détenteur de la clé et détenteur du code. 3. Contrôler la mise à jour de la liste des habilités.",
+        "Nature du test": "Observation physique",
+        "Échantillon": "100% des coffres et guichets",
+        "Document": "Procédure de sécurité, Registre d'accès, Liste des habilités",
+        "X-Ref": "[PT-CAIS-07]",
+        "Propriétaire du contrôle": "Responsable Sécurité / Chef de caisse",
+        "Périodicité": "Permanente",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 8,
+        "Sous-processus": "Sécurité physique et contrôle des accès",
+        "Tâche clé": "Gérer les accès et la séparation des tâches",
+        "Risque": "Manipulation ou falsification des écritures comptables par le caissier pour dissimuler un détournement d'espèces.",
+        "Assertion": "Comptabilisation",
+        "Criticité brute": "Élevée (8)",
+        "Objectif de contrôle": "Garantir une séparation stricte entre la détention physique des liquidités, l'autorisation de dépense et la comptabilisation au Grand-Livre.",
+        "Point de contrôle": "Incompatibilité paramétrée dans le progiciel interdisant au caissier de valider ou modifier les écritures comptables générales.",
+        "Contrôle audit": "1. Extraire la matrice des droits utilisateurs de l'ERP. 2. Vérifier l'absence de cumul entre profil Caissier et profil Comptable. 3. Tester l'impossibilité d'enregistrer un solde de caisse créditeur.",
+        "Nature du test": "Revue des habilitations SI",
+        "Échantillon": "100% des profils ERP caisse",
+        "Document": "Matrice des habilitations ERP, Fiches de poste",
+        "X-Ref": "[PT-CAIS-08]",
+        "Propriétaire du contrôle": "Chef Comptable / Responsable SI",
+        "Périodicité": "Semestrielle",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 9,
+        "Sous-processus": "Supervision, contrôles inopinés et comptabilisation",
+        "Tâche clé": "Réaliser des contrôles inopinés",
+        "Risque": "Dissimulation durable de fraudes ou d'écarts de caisse sur plusieurs mois par défaut de contrôle dissuasif indépendant.",
+        "Assertion": "Exhaustivité",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "Vérifier l'effectivité, la fréquence et l'indépendance des inventaires physiques inopinés ainsi que le suivi des écarts constatés.",
+        "Point de contrôle": "Existence de procès-verbaux d'inventaires inopinés trimestriels réalisés par un contrôleur indépendant et visés par le DAF.",
+        "Contrôle audit": "1. Collecter les PV d'inventaires inopinés de la période. 2. Vérifier le caractère inopiné et la périodicité par site. 3. Recalculer les écarts relevés et vérifier leur régularisation effective.",
+        "Nature du test": "Examen documentaire",
+        "Échantillon": "100% des PV inopinés (12 mois)",
+        "Document": "PV d'inventaire de caisse inopiné, Note de suivi des écarts",
+        "X-Ref": "[PT-CAIS-09]",
+        "Propriétaire du contrôle": "Contrôleur Interne / DAF",
+        "Périodicité": "Trimestrielle (inopinée)",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 10,
+        "Sous-processus": "Supervision, contrôles inopinés et comptabilisation",
+        "Tâche clé": "Comptabiliser et archiver les opérations de caisse (compte 571)",
+        "Risque": "Anomalie de rattachement à l'exercice, solde de caisse comptable erroné à la clôture et perte de la piste d'audit documentaire.",
+        "Assertion": "Séparation des exercices",
+        "Criticité brute": "Modérée (6)",
+        "Objectif de contrôle": "Assurer la comptabilisation exacte et dans la bonne période de tous les mouvements et écarts de caisse au compte SYSCOHADA 571.",
+        "Point de contrôle": "Rapprochement mensuel entre le solde de la Balance Générale (compte 571) et le PV d'inventaire physique de clôture avec archivage indexé.",
+        "Contrôle audit": "1. Rapprocher le solde du compte 571 au 31/12/N avec le PV d'inventaire de clôture. 2. Vérifier le cut-off des dernières opérations de N et premières de N+1. 3. Contrôler l'archivage séquentiel des liasses.",
+        "Nature du test": "Rapprochement et cut-off",
+        "Échantillon": "Clôture 31/12/N + 15 jours N/N+1",
+        "Document": "Balance Générale (571), Grand-Livre, PV d'inventaire au 31/12/N",
+        "X-Ref": "[PT-CAIS-10]",
+        "Propriétaire du contrôle": "Chef Comptable",
+        "Périodicité": "Mensuelle et clôture annuelle",
+        "Priorité": "Modérée (P3)",
+        "Conclusion": "À conclure"
+        }
+        ]
+        },
+        {
+        "[Modélisation design]": {
+        "Design 1 - Cadrage": {
+        "[Niveau 1]": "Cadrage",
+        "[Niveau 2]": [
+        "Sous-processus",
+        "Tâche clé"
+        ],
+        "Colonnes couvertes": [
+        "Sous-processus",
+        "Tâche clé"
+        ]
+        },
+        "Design 2 - Logique de contrôle": {
+        "[Niveau 1]": "Logique de contrôle",
+        "[Niveau 2]": [
+        "Risque et assertion",
+        "Contrôle clé"
+        ],
+        "[Niveau 3]": {
+        "Risque et assertion": [
+        "Risque",
+        "Assertion",
+        "Criticité brute"
+        ],
+        "Contrôle clé": [
+        "Objectif de contrôle",
+        "Point de contrôle"
+        ]
+        },
+        "Colonnes couvertes": [
+        "Risque",
+        "Assertion",
+        "Criticité brute",
+        "Objectif de contrôle",
+        "Point de contrôle"
+        ]
+        },
+        "Design 3 - Exécution du test": {
+        "[Niveau 1]": "Exécution du test",
+        "[Niveau 2]": [
+        "Procédure",
+        "Preuves"
+        ],
+        "[Niveau 3]": {
+        "Procédure": [
+        "Contrôle audit",
+        "Nature du test",
+        "Échantillon"
+        ],
+        "Preuves": [
+        "Document",
+        "X-Ref"
+        ]
+        },
+        "Colonnes couvertes": [
+        "Contrôle audit",
+        "Nature du test",
+        "Échantillon",
+        "Document",
+        "X-Ref"
+        ]
+        },
+        "Design 4 - Planification et responsabilité": {
+        "[Niveau 1]": "Planification et responsabilité",
+        "[Niveau 2]": [
+        "Responsabilité",
+        "Planification"
+        ],
+        "[Niveau 3]": {
+        "Responsabilité": [
+        "Propriétaire du contrôle",
+        "Périodicité"
+        ],
+        "Planification": [
+        "Priorité",
+        "Conclusion"
+        ]
+        },
+        "Colonnes couvertes": [
+        "Propriétaire du contrôle",
+        "Périodicité",
+        "Priorité",
+        "Conclusion"
+        ]
+        }
+        }
+        }
+        ]
+        }
+        
+        - .OJ
+- [Workflow n8n [Modelisation design]]
+    - [Description]
+        - Les donnees sont envoyees vers workflow n8n et remodelises avant d etre retournee
+    - url workflow n8n
+        - https://2dl3ntnj.rpcld.co/webhook/modelisation_designer
+    - [Exemple Json reponse de [Workflow n8n [Modelisation design]]]
+        - 
+        
+        [
+        {
+        "data": {
+        "Etape mission - Programme": [
+        {
+        "table 1": {
+        "Etape de mission": "Programme de travail",
+        "Norme": "Norme 13.6 Programme de travail",
+        "Méthode": "Méthode des contrôles clés par les risques",
+        "Cycle": "Trésorerie",
+        "Processus audité": "Sécurité de la trésorerie caisse",
+        "Reference": "Programme-001",
+        "Modélisation design": "[Mode auto] [Mode librairie] - Architecture à 3 niveaux max (4 blocs) : 1. Cadrage (2 niveaux) ; 2. Logique de contrôle (Risque ; Contrôle clé) ; 3. Exécution du test (Procédure ; Preuves) ; 4. Planification et responsabilité",
+        "Echelle de criticite": "Probabilité (1: Faible, 2: Moyenne, 3: Forte) x Impact (1: Mineur, 2: Modéré, 3: Majeur, 4: Critique) | Critique : 12 | Élevée : 8 à 9 | Modérée : 3 à 6 | Faible : 1 à 2"
+        }
+        },
+        {
+        "table 2": [
+        {
+        "no": 1,
+        "Sous-processus": "Arrêté quotidien",
+        "Tâche clé": "Effectuer l'arrêté de caisse quotidien",
+        "Risque": "Détournement d'espèces, erreur de comptage non détectée, dissimulation d'écarts.",
+        "Assertion": "Évaluation",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "S'assurer de la concordance journalière entre la billetterie physique comptée et le solde théorique du brouillard de caisse.",
+        "Point de contrôle": "Conformité du solde physique avec le solde théorique du brouillard de caisse. Existence d'un comptage contradictoire.",
+        "Contrôle audit": "1. Sélectionner un échantillon d'arrêtés de caisse sur la période. 2. Vérifier la présence d'une double signature (caissier et superviseur). 3. Recalculer l'arrêté et le rapprocher du brouillard de caisse et des pièces justificatives.",
+        "Nature du test": "Recalcul et rapprochement",
+        "Échantillon": "30 PV d'arrêtés quotidiens",
+        "Document": "Procès-verbal d'arrêté de caisse, Brouillard de caisse",
+        "X-Ref": "[PT-CAIS-01]",
+        "Propriétaire du contrôle": "Caissier / Superviseur de caisse",
+        "Périodicité": "Quotidienne",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 2,
+        "Sous-processus": "Surveillance de l'encaisse",
+        "Tâche clé": "Surveiller le niveau de l'encaisse",
+        "Risque": "Vol ou perte aggravée en cas de sinistre. Coût d'opportunité (fonds oisifs).",
+        "Assertion": "Présentation",
+        "Criticité brute": "Élevée (8)",
+        "Objectif de contrôle": "Garantir le respect strict du plafond maximal d'encaisse autorisé par site et la couverture assurantielle des liquidités.",
+        "Point de contrôle": "Respect du plafond d'encaisse autorisé en fin de journée.",
+        "Contrôle audit": "1. Obtenir la procédure de trésorerie fixant le plafond. 2. Analyser les soldes de caisse de fin de journée sur un mois. 3. Identifier les dépassements et vérifier s'ils ont été justifiés et suivis d'une remise en banque rapide.",
+        "Nature du test": "Analyse de données",
+        "Échantillon": "Soldes quotidiens sur 1 mois",
+        "Document": "Procédure de trésorerie, Journal de caisse",
+        "X-Ref": "[PT-CAIS-02]",
+        "Propriétaire du contrôle": "Trésorier / RAF",
+        "Périodicité": "Quotidienne",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 3,
+        "Sous-processus": "Remises en banque",
+        "Tâche clé": "Effectuer les remises en banque",
+        "Risque": "Perte ou vol des moyens de paiement, retard dans la disponibilité des fonds, risque d'impayé accru sur les chèques.",
+        "Assertion": "Exhaustivité",
+        "Criticité brute": "Critique (12)",
+        "Objectif de contrôle": "Garantir la remise rapide et intégrale en banque (J+1) des espèces excédentaires et des chèques reçus.",
+        "Point de contrôle": "Respect du délai de remise en banque des espèces et chèques (ex: J+1). Conformité des bordereaux.",
+        "Contrôle audit": "1. Suivre un échantillon de recettes (chèques, espèces) de leur réception à leur remise en banque. 2. Calculer le délai de remise. 3. Rapprocher les bordereaux de remise avec les souches et les relevés bancaires.",
+        "Nature du test": "Rapprochement et recalcul",
+        "Échantillon": "25 bordereaux de remise",
+        "Document": "Bordereaux de remise en banque, Relevés bancaires",
+        "X-Ref": "[PT-CAIS-03]",
+        "Propriétaire du contrôle": "Caissier / Trésorier",
+        "Périodicité": "Quotidienne (J+1)",
+        "Priorité": "Critique (P1)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 4,
+        "Sous-processus": "Dépenses de caisse",
+        "Tâche clé": "Justifier les dépenses de caisse",
+        "Risque": "Dépenses non autorisées, non professionnelles ou fictives. Risque fiscal (rejet de charges).",
+        "Assertion": "Validité",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "S'assurer que chaque décaissement correspond à une charge réelle, autorisée, plafonnée et appuyée d'une pièce originale conforme.",
+        "Point de contrôle": "Existence d'une pièce justificative originale, conforme et approuvée pour chaque sortie de caisse.",
+        "Contrôle audit": "1. Sélectionner un échantillon de dépenses de caisse. 2. Pour chaque dépense, vérifier la présence d'une pièce justificative valide. 3. S'assurer que la pièce a été approuvée par un responsable autorisé avant le paiement.",
+        "Nature du test": "Examen documentaire",
+        "Échantillon": "40 décaissements",
+        "Document": "Pièces justificatives (factures, reçus), Brouillard de caisse",
+        "X-Ref": "[PT-CAIS-04]",
+        "Propriétaire du contrôle": "Ordonnateur / Caissier principal",
+        "Périodicité": "À chaque décaissement",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 5,
+        "Sous-processus": "Sécurité physique",
+        "Tâche clé": "Assurer la sécurité physique des fonds",
+        "Risque": "Vol interne ou externe très élevé par défaut de sécurisation des locaux et coffres.",
+        "Assertion": "Validité",
+        "Criticité brute": "Élevée (8)",
+        "Objectif de contrôle": "S'assurer de la robustesse des dispositifs physiques de conservation des fonds et de la restriction des accès au coffre-fort.",
+        "Point de contrôle": "Fonds conservés dans un coffre-fort fermé. Accès restreint aux seules personnes habilitées.",
+        "Contrôle audit": "1. Inspection physique des installations (coffre-fort, serrures). 2. Entretien sur les pratiques de gestion de la clé/code. 3. Vérifier la liste des personnes habilitées et sa mise à jour.",
+        "Nature du test": "Observation physique",
+        "Échantillon": "100% des coffres et guichets",
+        "Document": "Procédure de gestion de caisse, Liste des personnes habilitées",
+        "X-Ref": "[PT-CAIS-05]",
+        "Propriétaire du contrôle": "Responsable Sécurité / Chef de caisse",
+        "Périodicité": "Permanente",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 6,
+        "Sous-processus": "Séparation des tâches",
+        "Tâche clé": "Gérer les accès et la séparation des tâches",
+        "Risque": "Manipulation des enregistrements comptables pour masquer un détournement par cumul de fonctions.",
+        "Assertion": "Comptabilisation",
+        "Criticité brute": "Élevée (8)",
+        "Objectif de contrôle": "Garantir une séparation stricte entre la détention physique des liquidités, l'autorisation de dépense et la comptabilisation au Grand-Livre.",
+        "Point de contrôle": "La personne qui gère la caisse est différente de celle qui enregistre les opérations en comptabilité.",
+        "Contrôle audit": "1. Analyser la matrice des habilitations du système comptable. 2. Vérifier que le caissier n'a pas les droits pour comptabiliser les opérations de caisse. 3. Confirmer que la comptabilisation est faite par un tiers sur la base de documents validés.",
+        "Nature du test": "Revue des habilitations SI",
+        "Échantillon": "100% des profils ERP caisse",
+        "Document": "Matrice des habilitations, Description de fonction",
+        "X-Ref": "[PT-CAIS-06]",
+        "Propriétaire du contrôle": "Chef Comptable / Responsable SI",
+        "Périodicité": "Semestrielle",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 7,
+        "Sous-processus": "Contrôles inopinés",
+        "Tâche clé": "Réaliser des contrôles inopinés",
+        "Risque": "Dissimulation de fraudes ou d'erreurs sur une longue période. Manque de dissuasion par absence d'inventaires inopinés.",
+        "Assertion": "Exhaustivité",
+        "Criticité brute": "Élevée (9)",
+        "Objectif de contrôle": "Vérifier l'effectivité, la fréquence et l'indépendance des inventaires physiques inopinés ainsi que le suivi des écarts constatés.",
+        "Point de contrôle": "Existence de procès-verbaux de contrôles de caisse inopinés réalisés par un tiers indépendant (N+1, contrôle interne).",
+        "Contrôle audit": "1. Demander les PV des contrôles inopinés sur les 12 derniers mois. 2. Vérifier leur fréquence (ex: trimestrielle). 3. Analyser le contenu des PV (travaux menés, écarts constatés, signature).",
+        "Nature du test": "Examen documentaire",
+        "Échantillon": "100% des PV inopinés (12 mois)",
+        "Document": "Procès-verbaux de contrôle de caisse inopiné",
+        "X-Ref": "[PT-CAIS-07]",
+        "Propriétaire du contrôle": "Contrôleur Interne / DAF",
+        "Périodicité": "Trimestrielle (inopinée)",
+        "Priorité": "Élevée (P2)",
+        "Conclusion": "À conclure"
+        },
+        {
+        "no": 8,
+        "Sous-processus": "Alimentation de caisse",
+        "Tâche clé": "Gérer l'alimentation de la caisse",
+        "Risque": "Rupture de l'exhaustivité des recettes, perte de la piste d'audit par compensation sur encaissements.",
+        "Assertion": "Exhaustivité",
+        "Criticité brute": "Modérée (6)",
+        "Objectif de contrôle": "S'assurer que tout approvisionnement de caisse transite par un moyen bancaire tracé (compte 581) sans compensation sur recettes.",
+        "Point de contrôle": "L'alimentation de la caisse se fait par un moyen tracé (chèque, virement) et non par prélèvement sur les recettes.",
+        "Contrôle audit": "1. Analyser les mouvements d'alimentation de la caisse sur une période. 2. S'assurer que chaque alimentation provient d'un chèque ou virement bancaire. 3. Vérifier qu'il n'y a pas de prélèvement sur les recettes en espèces.",
+        "Nature du test": "Rapprochement bancaire",
+        "Échantillon": "100% des alimentations",
+        "Document": "Demandes d'alimentation de caisse, Journal de caisse, Relevés bancaires",
+        "X-Ref": "[PT-CAIS-08]",
+        "Propriétaire du contrôle": "Trésorier / Caissier principal",
+        "Périodicité": "À chaque approvisionnement",
+        "Priorité": "Modérée (P3)",
+        "Conclusion": "À conclure"
+        }
+        ]
+        },
+        {
+        "[Modélisation design]": {
+        "Design 1 - Cadrage": {
+        "[Niveau 1]": "Cadrage",
+        "[Niveau 2]": [
+        "Sous-processus",
+        "Tâche clé"
+        ],
+        "Colonnes couvertes": [
+        "Sous-processus",
+        "Tâche clé"
+        ]
+        },
+        "Design 2 - Logique de contrôle": {
+        "[Niveau 1]": "Logique de contrôle",
+        "[Niveau 2]": [
+        "Risque et assertion",
+        "Contrôle clé"
+        ],
+        "[Niveau 3]": {
+        "Risque et assertion": [
+        "Risque",
+        "Assertion",
+        "Criticité brute"
+        ],
+        "Contrôle clé": [
+        "Objectif de contrôle",
+        "Point de contrôle"
+        ]
+        },
+        "Colonnes couvertes": [
+        "Risque",
+        "Assertion",
+        "Criticité brute",
+        "Objectif de contrôle",
+        "Point de contrôle"
+        ]
+        },
+        "Design 3 - Exécution du test": {
+        "[Niveau 1]": "Exécution du test",
+        "[Niveau 2]": [
+        "Procédure",
+        "Preuves"
+        ],
+        "[Niveau 3]": {
+        "Procédure": [
+        "Contrôle audit",
+        "Nature du test",
+        "Échantillon"
+        ],
+        "Preuves": [
+        "Document",
+        "X-Ref"
+        ]
+        },
+        "Colonnes couvertes": [
+        "Contrôle audit",
+        "Nature du test",
+        "Échantillon",
+        "Document",
+        "X-Ref"
+        ]
+        },
+        "Design 4 - Planification et responsabilité": {
+        "[Niveau 1]": "Planification et responsabilité",
+        "[Niveau 2]": [
+        "Responsabilité",
+        "Planification"
+        ],
+        "[Niveau 3]": {
+        "Responsabilité": [
+        "Propriétaire du contrôle",
+        "Périodicité"
+        ],
+        "Planification": [
+        "Priorité",
+        "Conclusion"
+        ]
+        },
+        "Colonnes couvertes": [
+        "Propriétaire du contrôle",
+        "Périodicité",
+        "Priorité",
+        "Conclusion"
+        ]
+        }
+        }
+        }
+        ]
+        }
+        }
+        ]
+        
+- [Contexte]
+    - Description
+        - Nous avons integrer un endpoint d’un workflow n8n relatif aux modelisations design
+        - nous souhaitons que le script claraApiService.ts puisse traiter le format de reponse relatif aux format des tables de type modelisation design dans  [Exemple Json reponse de [Workflow n8n [Modelisation design]]]
+    - Contenu
+- [ClaraAPiservices.ts]
+    - Description de ClaraAPiservices.ts]
+        - ClaraApiService.Tsx  permet d’envoyer et de traiter les reponse api vers plusieurs workflow n8n avec des format json dans le webhook reponse qui sont different d’un workflow n8n a un autre
+        - ClaraAPiservices.ts traite les case 1 à 51 selon le contenu de user_message, le message envoye dans le chat
+- [Modélisation design]
+    - Description
+        - [Modélisation design] correspond a la modelisation d’un groupe de colonnes qui partage des designation ou attribut qiu converge
+        - elle peut etre definir de maniere litteraire ou par la modelisation des colonnes dans sa definition
+        - Elle consiste a ajouter des entete horizontale Aux entete de base. Certaines colonnes de [Étape de mission] peuvent être regrouper selon une dénomination. Le dénomination susceptible d être appliquer peuvent être ajouter au dessus des colonnes concernées et juxtaposée l”une après l autre
+        - Si les colonnes de base existent dans [Modele] alors juste ajoute les colonnes lies aux niveau
+        - Si les colonnes de base n existent pas dans [Modélisation design], alors tu dois ajouter les colonnes de base qui manquent, les remplir selon le contexte du document, ensuite mettre en oeuvre [Modélisation design
+    - Objectif
+        - Permet de designer et de rendre plus pro les colonnes de l étape de mission en ajoutant des entetes horizontale Aux entetes de base
+    - [Rubrique audit]
+        - Description
+            - [Modele]  et [Modélisation design] sont constituees de [Rubrique audit]
+            - Les [Rubrique audit] sont les rubrique elabore ou collecte ou diffuse durant les activités d’audit, risque et controle ou qui integre les colonnes des activites ( mission d’audit interne, plan d’audit, cartographie des risques, surevillance permanente, suivi des recos et ) , phase de mission ou etape de mission
+            - exemple de Rubrique audit] : cycle, processus, sous processus, tache, tache cle, controle cle, controle , niveau 1, controle niveau 2n causes, consequences, probabilité, impact, criticite, operationnel, plan d’action, delais, document, preuve, dispositif de maiytise des risques, operation, docmaines, transactions, donnees  etc
+    - Designation
+        - Designation = [Rubrique audit] de niveau 1 +  [Rubrique audit] de niveau 2/3/4
+        - Exemple
+            
+            
+            - [Cycle par sous processus]
+                - [Cycle par sous processus] = 3 [Niveau ]
+                    - [Niveau 1] = Cycle
+                    - [Niveau 2] = Processus
+                    - [Niveau 3] = taches, opérationnel, document
+    - Instruction
+        - Lorsqu’une [Modélisation design] est ajoute dans une [User_message], alors les colonnes et entetes de colonnes definies doivent apparaitre dans le design de  [Etape de mission] ou [Document], en plus des colonnes definies dans [Modele]
+        - [Modele]  et [Modélisation design] sont complementaires, tout en evitant les doublons
+        - si [Modélisation design] est definies pour  une [Etape de mission] ou [Document], alors la variable est egament integre dans la [User_message], afin que l agent charger d elaborer ne [Etape de mission] ou [Document] puissent en tenir compte dans la modelisation en document word ou excel du document
+    - Exemples de [Modélisation design]
+        - [Cycle par opérations]
+            - [Cycle par opérations] = 2 [Niveau ]
+                - [Niveau 1] = Cycle
+                - [Niveau 2] = opérations financière, opérations administrative,  opérations operationnelles
+                    - [Niveau 2] = taches, opérationnel, document
+        - [Evaluation des risques par criticité]
+            - [Evaluation des risques par criticité] = 2 [Niveau ]
+                - [Niveau 1] = Evaluation des risques
+                - [Niveau 2] = probabilite, impact, criticite
+                    - [Niveau 2] = taches, opérationnel, document
+        - [Plan d’action]
+            - [Plan d’action]= 2 [Niveau ]
+                - [Niveau 1] = Plan d’action
+                - [Niveau 2] = Niveau 1, niveau 2, Niveau 3
+                    - [Niveau 2] = taches, opérationnel, document
+                - [Niveau 2] = point de contrôle, contrôle a realiser, document
+        - [Dispositif de controle interne par echellon]
+            - 
+            
+            | **DISPOSITIF DE CONTRÔLE INTERNE** |  |
+            | --- | --- |
+            | **1er échelon**
+            **Auto-contrôle / contrôle hiérarchique** | **2e échelon**
+            **Contrôle permanent / audit interne** |
+            - 
+        - [Risque inherent par impact]
+            - 
+            
+            |  | **RISQUE INHÉRENT** |  |
+            | --- | --- | --- |
+            | Prob | impact | Amplitude |
+    - Exemples de [User_message]
+        - "[Command] = /cartographie des risques"
+        - [Processus] = Gestion des comptes inactifs et dépôts sous mandat de justice",
+        - [Modélisation design] = [Cycle par sous processus], [Evaluation des risques par criticité]
+        - [Cycle par sous processus]= 3 [Niveau]
+            - [Niveau 1] = Cycle
+            - [Niveau 2] = Processus
+            - Niveau 3] = taches, opérationnel, document
+        - [Evaluation des risques par criticité]
+            - [Niveau 1] = Evaluation des risques
+            - [Niveau 2] =  Probabilite, impact, criticite
+        - [Modele] = no, Sous-processus, Tâche clé, Risque identifié, Cause racine, Impact, Probabilité, Criticité brute, Dispositif de maîtrise des risques, Criticité nette",
+        - [Nb de lignes] = 20
+        - [Demo] = Activate"
+    - Hhhj
+- [Tache]
+    - Integrer le format de reponse des tables de type modelisation design en tenant compte de [Exemple Json reponse de [Workflow n8n [Modelisation design]]]

@@ -1,0 +1,6 @@
+{
+  "name": "E-audit",
+  "description": "Plateforme SaaS d'automatisation d'audit, risques et contrôles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

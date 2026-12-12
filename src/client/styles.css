@@ -1,0 +1,403 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Copilot Desktop Default (Gris clair) Theme Variables */
+  --cp-canvas-bg: #f8f7f6;
+  --cp-sidebar-bg: #f8f7f6;
+  --cp-sidebar-hover: #eceae6;
+  --cp-sidebar-active: #e4e1dc;
+  --cp-surface-bg: #ffffff;
+  --cp-surface-elevated: #ffffff;
+  --cp-topbar-bg: #f8f7f6;
+  --cp-border-subtle: #e5e3df;
+  --cp-border-strong: #d3d0ca;
+  --cp-text-primary: #1b1a19;
+  --cp-text-secondary: #4b4a47;
+  --cp-text-muted: #72706c;
+  --cp-accent-bg: #1f1f1f;
+  --cp-accent-hover: #363636;
+  --cp-accent-text: #ffffff;
+  --cp-accent-soft-bg: #eceae6;
+  --cp-accent-soft-text: #1b1a19;
+  --cp-user-bubble-bg: #eceae6;
+  --cp-user-bubble-text: #1b1a19;
+  --cp-user-bubble-border: #dfddd8;
+  --cp-table-head-bg: #6b1102;
+
+  --cp-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --cp-shadow-composer: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --cp-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --cp-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.08);
+
+  --eaudit-primary: #1f1f1f;
+  --eaudit-primary-hover: #363636;
+  --text-primary: #1b1a19;
+  --wf-panel-bg: #111318;
+  --wf-panel-elevated: #1c1f26;
+  --wf-panel-border: rgba(255, 255, 255, 0.14);
+  --wf-panel-text: #f3f4f6;
+  --wf-panel-muted: #9ca3af;
+  --wf-tree-hover: rgba(255, 255, 255, 0.08);
+  --wf-tree-active: rgba(153, 27, 27, 0.45);
+  --wf-step-bar-bg: #5f0b14;
+  --wf-step-bar-text: #ffffff;
+  --wf-step-bar-sub: #fecdd3;
+  --wf-step-bar-border: #881337;
+  --wf-step-bar-btn-bg: rgba(255, 255, 255, 0.16);
+  --wf-step-bar-btn-hover: rgba(255, 255, 255, 0.28);
+  --wf-step-bar-btn-text: #ffffff;
+  --wf-table-head-bg: #6b1102;
+  --wf-table-head-text: #ffffff;
+  --wf-table-head-divider: #991b1b;
+  --wf-table-head-btn-bg: rgba(255, 255, 255, 0.16);
+  --wf-table-head-btn-text: #ffffff;
+  --wf-table-head-btn-hover: rgba(255, 255, 255, 0.28);
+  --wf-primary: #6b1102;
+  --wf-primary-hover: #8b2112;
+  --wf-primary-text: #ffffff;
+  --wf-primary-border: #991b1b;
+  --wf-sidebar-active-bg: #fff1f2;
+  --wf-sidebar-active-border: #881337;
+  --wf-sidebar-active-text: #6b1102;
+}
+
+.wf-step-topbar {
+  background-color: var(--wf-step-bar-bg);
+  color: var(--wf-step-bar-text);
+  border-color: var(--wf-step-bar-border);
+}
+
+.wf-step-topbar-sub {
+  color: var(--wf-step-bar-sub);
+}
+
+.wf-step-topbar-btn {
+  background-color: var(--wf-step-bar-btn-bg);
+  color: var(--wf-step-bar-btn-text);
+}
+
+.wf-step-topbar-btn:hover {
+  background-color: var(--wf-step-bar-btn-hover);
+}
+
+.wf-table-head-row {
+  background-color: var(--wf-table-head-bg);
+  color: var(--wf-table-head-text);
+  border-bottom: 1px solid var(--wf-table-head-divider);
+}
+
+.wf-table-head-btn {
+  background-color: var(--wf-table-head-btn-bg);
+  color: var(--wf-table-head-btn-text);
+}
+
+.wf-table-head-btn:hover {
+  background-color: var(--wf-table-head-btn-hover);
+}
+
+.wf-brand-btn {
+  background-color: var(--wf-primary);
+  color: var(--wf-primary-text);
+  border-color: var(--wf-primary-border);
+}
+
+.wf-brand-btn:hover {
+  background-color: var(--wf-primary-hover);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--cp-canvas-bg);
+  color: var(--cp-text-primary);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Copilot Desktop Utility Surfaces */
+.cp-canvas {
+  background-color: var(--cp-canvas-bg);
+  color: var(--cp-text-primary);
+}
+
+.cp-sidebar {
+  background-color: var(--cp-sidebar-bg);
+  border-color: var(--cp-border-subtle);
+  color: var(--cp-text-primary);
+}
+
+.cp-nav-item {
+  color: var(--cp-text-primary);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cp-nav-item:hover {
+  background-color: var(--cp-sidebar-hover);
+}
+
+.cp-nav-item-active {
+  background-color: var(--cp-sidebar-active);
+  font-weight: 600;
+}
+
+.cp-surface {
+  background-color: var(--cp-surface-bg);
+  border-color: var(--cp-border-subtle);
+  box-shadow: var(--cp-shadow-card);
+}
+
+.cp-composer {
+  background-color: var(--cp-surface-elevated);
+  border: 1px solid var(--cp-border-subtle);
+  box-shadow: var(--cp-shadow-composer);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cp-composer:focus-within {
+  border-color: var(--cp-border-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.cp-popover {
+  background-color: var(--cp-surface-elevated);
+  border: 1px solid var(--cp-border-subtle);
+  box-shadow: var(--cp-shadow-popover);
+}
+
+.cp-accent-btn {
+  background-color: var(--cp-accent-bg);
+  color: var(--cp-accent-text);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.cp-accent-btn:hover:not(:disabled) {
+  background-color: var(--cp-accent-hover);
+}
+
+/* Claraverse / E-audit Table Styles */
+.prose table.min-w-full,
+.prose table.eaudit-design-table,
+.prose table.claraverse-conso-table,
+.prose table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100% !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow:
+    0 8px 20px -4px rgba(0, 0, 0, 0.1),
+    0 2px 6px -1px rgba(0, 0, 0, 0.05);
+  margin: 0 !important;
+  font-size: 13px;
+}
+
+.prose table.slide-doc-table {
+  width: max-content !important;
+  min-width: 100% !important;
+}
+
+.prose table th {
+  padding: 11px 14px !important;
+  font-weight: 600 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+  vertical-align: middle !important;
+  white-space: normal !important;
+  word-break: break-word;
+  line-height: 1.4 !important;
+}
+
+.prose table th:not([style*='text-align']) {
+  text-align: left !important;
+}
+
+.prose table th:not([style*='background']) {
+  background-color: var(--cp-table-head-bg, #3f3f46) !important;
+}
+
+.prose table th:not([style*='color']) {
+  color: #ffffff !important;
+}
+
+.prose table th:last-child {
+  border-right: none !important;
+}
+
+.prose table td {
+  padding: 10px 14px !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  border-right: 1px solid #e5e7eb !important;
+  vertical-align: top !important;
+  white-space: normal !important;
+  word-break: break-word;
+  line-height: 1.5 !important;
+}
+
+.prose table td:not([style*='color']) {
+  color: #1f2937 !important;
+}
+
+.prose table td:not([style*='background']) {
+  background-color: #ffffff !important;
+}
+
+.prose table td:last-child {
+  border-right: none !important;
+}
+
+.prose table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* Risk Criticite Cell Highlights */
+.prose table td.eaudit-cell-risk-high {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+.prose table td.eaudit-cell-risk-med {
+  background-color: #facc15 !important;
+  color: #111827 !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+.prose table td.eaudit-cell-risk-low {
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+/* Editable cells in table edit mode */
+.prose table td[contenteditable='true'] {
+  outline: 2px dashed rgba(31, 31, 31, 0.45);
+  outline-offset: -2px;
+  background-color: #fffbeb !important;
+  color: #111827 !important;
+}
+
+/* Active cell selected via right-click or cell click (menu.js) */
+.prose table td.contextual-active-cell,
+.prose table th.contextual-active-cell {
+  outline: 2px solid var(--cp-accent-bg) !important;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px rgba(31, 31, 31, 0.2);
+}
+
+.dark .contextual-active-cell {
+  color: #18181b !important;
+}
+
+/* Interactive dropdowns injected inside table cells (CTR, Pointage, Risque) */
+.prose table td select {
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  min-width: 90px;
+}
+
+html.dark .prose {
+  color: var(--cp-text-primary);
+}
+
+html.dark .prose h1,
+html.dark .prose h2,
+html.dark .prose h3,
+html.dark .prose h4,
+html.dark .prose strong {
+  color: var(--cp-text-primary);
+}
+
+html.dark .prose p,
+html.dark .prose li,
+html.dark .prose blockquote {
+  color: var(--cp-text-secondary);
+}
+
+#contextual-table-menu-advanced {
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(114, 112, 108, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(114, 112, 108, 0.6);
+}
+
+/* Papier de Travail: Schéma de calcul, Totalisation & Cross-référence horizontale */
+.prose table.claraverse-schema-calcul {
+  border-color: #f59e0b !important;
+  box-shadow: none !important;
+  margin-bottom: 6px !important;
+}
+
+.prose table.claraverse-schema-calcul td {
+  padding: 8px 10px !important;
+  vertical-align: middle !important;
+}
+
+.prose table tr.claraverse-totalisation-row td {
+  background-color: #fff9e6 !important;
+  color: #111827 !important;
+  border-top: 2px solid #d97706 !important;
+  font-weight: 700 !important;
+}
+
+.prose table.claraverse-cross-ref-horizontale {
+  border-color: #38bdf8 !important;
+  box-shadow: none !important;
+  margin-top: 6px !important;
+}
+
+.prose table.claraverse-cross-ref-horizontale td {
+  padding: 8px 10px !important;
+  vertical-align: middle !important;
+}
+
+.prose table.claraverse-cross-ref-horizontale td.claraverse-xref-cell {
+  background-color: #e0f2fe !important;
+  color: #0c4a6e !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+@keyframes eaudit-comet-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.eaudit-comet-orbit {
+  animation: eaudit-comet-spin 2.6s linear infinite;
+  transform-origin: center;
+}

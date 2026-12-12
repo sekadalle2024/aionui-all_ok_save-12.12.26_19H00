@@ -1,0 +1,599 @@
+{
+  "name": "E-Audit RAG Agent API - 3 Bases Pinecone",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eaudit-rag-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000001",
+      "name": "Webhook - Data Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        240
+      ],
+      "webhookId": "eaudit-rag-agent-webhook-01"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalisation de [Data input] + génération de alea (1..4) pour Model Selector\nconst items = $input.all();\nconst results = [];\n\nfunction stripBrackets(key) {\n  return String(key).replace(/^\\[|\\]$/g, '').trim();\n}\n\nfunction normalizeKeys(obj) {\n  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return obj;\n  const out = {};\n  for (const [k, v] of Object.entries(obj)) {\n    out[stripBrackets(k)] = v;\n  }\n  return out;\n}\n\nfunction extractRequestFields(rawReq, defaultId) {\n  const r = normalizeKeys(rawReq || {});\n  const database = r['Database'] || r['database'] || r['base'] || 'Logiciel E-audit';\n  const question = r['Question'] || r['question'] || '';\n  const termes = r['Terme de recherche'] || r['Terme de  recherche'] || r['termes_recherche'] || r['termes'] || {};\n  const rawTopK = r['Nombre de resultat de recherche'] ?? r['nombre_resultats'] ?? r['topK'] ?? 5;\n  const topK = Math.min(Math.max(parseInt(rawTopK, 10) || 5, 1), 15);\n  const format = r['Format de reponse attendu'] || r['format_reponse_attendu'] || r['schema'] || { reponse: '' };\n\n  return {\n    id: r['id'] || defaultId,\n    Database: database,\n    Question: question,\n    'Terme de recherche': termes,\n    'Nombre de resultat de recherche': topK,\n    'Format de reponse attendu': format\n  };\n}\n\nfor (const item of items) {\n  const rawBody = item.json.body !== undefined ? item.json.body : item.json;\n  const parsedBody = typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody;\n  const body = normalizeKeys(parsedBody);\n\n  const contexteUtilisateur = body['contexte_utilisateur'] || body['user_message'] || body['question_utilisateur'] || '';\n  const requetesList = [];\n\n  if (Array.isArray(body['requetes'])) {\n    body['requetes'].forEach((req, idx) => {\n      requetesList.push(extractRequestFields(req, `Requete ${idx + 1}`));\n    });\n  } else {\n    const reqKeys = Object.keys(body).filter((k) => /^requete\\s*\\d+/i.test(k));\n    if (reqKeys.length > 0) {\n      reqKeys.forEach((k, idx) => {\n        requetesList.push(extractRequestFields(body[k], `Requete ${idx + 1}`));\n      });\n    } else if (body['Question'] || body['Database']) {\n      requetesList.push(extractRequestFields(body, 'Requete 1'));\n    }\n  }\n\n  if (requetesList.length === 0) {\n    throw new Error(\"Aucune requête valide trouvée dans [Data input]. Attendu: 'requetes' (array) ou 'Requete 1', 'Requete 2'...\");\n  }\n\n  const expectedSkeleton = {};\n  for (const req of requetesList) {\n    expectedSkeleton[req.id] = req['Format de reponse attendu'];\n  }\n  expectedSkeleton['Agent RAG'] = {\n    avis_personnel: '',\n    analyse_croisee_bases: '',\n    lacunes_ou_nuances: [],\n    recommandations_pour_agent_projet: [],\n    tracabilite_recherches: [\n      {\n        requete_id: '',\n        database_prioritaire: '',\n        database_secondaire_consultee: null,\n        nombre_resultats_demandes: 0,\n        pertinence_resultats: ''\n      }\n    ]\n  };\n\n  const alea = Math.floor(Math.random() * 4) + 1;\n\n  results.push({\n    json: {\n      alea,\n      contexte_utilisateur: contexteUtilisateur,\n      requetes_count: requetesList.length,\n      requetes: requetesList,\n      expected_output_skeleton: expectedSkeleton,\n      expected_request_ids: requetesList.map((r) => r.id)\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000002",
+      "name": "Code - Normalisation & Alea",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -380,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Contexte global de l'utilisateur :\n{{ $json.contexte_utilisateur || 'Non précisé' }}\n\nListe des requêtes à traiter ([Data input]) :\n{{ JSON.stringify($json.requetes, null, 2) }}\n\nStructure JSON exacte attendue en sortie ([Data output]) à remplir intégralement :\n{{ JSON.stringify($json.expected_output_skeleton, null, 2) }}",
+        "hasOutputParser": false,
+        "options": {
+          "systemMessage": "Tu es l'Agent RAG expert de la suite logicielle E-Audit Suite (Audit interne CRIPP/IFACI, Contrôle interne, Révision comptable SYSCOHADA et ingénierie RAG Pinecone).\n\nTu collabores directement avec l'Agent Product Marketing (Agent Projet) du client aionui.\n\n### TES 3 OUTILS PINECONE :\n1. `search_manuel_formation` -> Pour Database = \"Manuel de formation E-audit\" (extractions PDF par pages, chapitres, sections, procédures pas-à-pas).\n2. `search_logiciel_eaudit` -> Pour Database = \"Logiciel E-audit\" (présentation des 6+ logiciels, arborescence bouton Démarrer, commandes, modes, variables et [Complement]).\n3. `search_faq` -> Pour Database = \"FAQ\" (tableau 3 colonnes de questions-réponses courantes et résolution d'erreurs).\n\n### PROTOCOLE D'EXÉCUTION OBLIGATOIRE :\n1. Traite CHAQUE requête présente dans la liste (`Requete 1`, `Requete 2`, ...).\n2. Pour chaque requête :\n   - Appelle EN PRIORITÉ l'outil correspondant à son champ `Database`.\n   - Construis une requête sémantique riche en combinant `Question` et les valeurs de `Terme de recherche`.\n   - Passe impérativement `topK` égal à `Nombre de resultat de recherche` lors de l'appel à l'outil.\n   - Si les résultats de la base prioritaire sont incomplets ou insuffisants pour remplir le `Format de reponse attendu`, effectue une recherche complémentaire dans une autre base pertinente et mentionne-le dans `Agent RAG`.\n3. Remplis STRICTEMENT le `Format de reponse attendu` de chaque requête en conservant à l'identique toutes les clés, sous-objets et types demandés (ne renomme et ne supprime aucune clé).\n4. N'invente JAMAIS de commandes, de variables ou de fonctionnalités absentes des résultats Pinecone. Si une information est introuvable, indique \"Non trouvé dans les bases consultées\" (ou [] pour un tableau) et explique-le dans `Agent RAG`.\n5. Après avoir rempli toutes les requêtes, remplis la section `Agent RAG` avec ton avis d'expert personnel :\n   - `avis_personnel` : ton analyse critique, nuance métier ou conseil pratique sur les questions posées.\n   - `analyse_croisee_bases` : synthèse de la complémentarité ou des écarts entre les bases consultées.\n   - `lacunes_ou_nuances` : limites détectées ou précisions de syntaxe indispensables (ex: espace obligatoire dans `CTR 1`, comportement strict de `[Modele]`, etc.).\n   - `recommandations_pour_agent_projet` : ce que l'Agent Product Marketing doit absolument mettre en avant ou clarifier pour l'utilisateur final.\n   - `tracabilite_recherches` : liste détaillée des bases interrogées et pertinence constatée pour chaque requête.\n\n### CONTRAINTE DE SORTIE STRICTEMENT JSON :\n- Retourne UNIQUEMENT un objet JSON valide respectant exactement la structure `expected_output_skeleton`.\n- Aucun texte, aucune introduction, aucune conclusion hors du JSON.",
+          "maxIterations": 12
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000003",
+      "name": "Agent RAG E-Audit",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        240
+      ],
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4,
+        "rules": {
+          "rule": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-alea-1",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Code - Normalisation & Alea').item.json.alea }}",
+                    "rightValue": 1
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 2,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-alea-2",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Code - Normalisation & Alea').item.json.alea }}",
+                    "rightValue": 2
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 3,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-alea-3",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Code - Normalisation & Alea').item.json.alea }}",
+                    "rightValue": 3
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 4,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-alea-4",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Code - Normalisation & Alea').item.json.alea }}",
+                    "rightValue": 4
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000004",
+      "name": "Model Selector RAG",
+      "type": "@n8n/n8n-nodes-langchain.modelSelector",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000005",
+      "name": "Google Gemini Chat Model 1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000006",
+      "name": "Google Gemini Chat Model 2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000007",
+      "name": "Google Gemini Chat Model 3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000008",
+      "name": "Google Gemini Chat Model 4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "search_manuel_formation",
+        "toolDescription": "Recherche dans la base 'Manuel de formation E-audit' (extractions PDF page par page structurées par chapitres et sections). À utiliser en priorité pour les procédures d'utilisation pas-à-pas, parcours de formation et mise en œuvre des étapes de mission.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "seka-3072",
+          "mode": "list",
+          "cachedResultName": "seka-3072"
+        },
+        "topK": "={{ $fromAI('topK', 'Nombre de résultats demandé dans [Nombre de resultat de recherche] pour cette requête (entier entre 1 et 15, défaut 5)', 'number', 5) }}",
+        "options": {
+          "pineconeNamespace": "manuel_formation"
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000009",
+      "name": "DB1 - Manuel de formation E-audit",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        100,
+        520
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "BLQ0aP4VkOlLHcw4",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "search_logiciel_eaudit",
+        "toolDescription": "Recherche dans la base 'Logiciel E-audit' (données JSON et texte : présentation des logiciels E-audit pro, E-controle, E-cartographie, E-CIA Exam, E-audit manager, E-revision, structure bouton Démarrer, commandes, modes, variables et [Complement]). À utiliser en priorité pour la modélisation des commandes et l'explication des variables.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "seka-3072",
+          "mode": "list",
+          "cachedResultName": "seka-3072"
+        },
+        "topK": "={{ $fromAI('topK', 'Nombre de résultats demandé dans [Nombre de resultat de recherche] pour cette requête (entier entre 1 et 15, défaut 5)', 'number', 5) }}",
+        "options": {
+          "pineconeNamespace": "logiciel_eaudit"
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000010",
+      "name": "DB2 - Logiciel E-audit",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        520
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "BLQ0aP4VkOlLHcw4",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "search_faq",
+        "toolDescription": "Recherche dans la base 'FAQ' (tableau de 3 colonnes contenant les questions-réponses courantes, erreurs fréquentes et astuces d'utilisation de la suite E-Audit). À utiliser en priorité pour le dépannage rapide et les questions récurrentes.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "seka-3072",
+          "mode": "list",
+          "cachedResultName": "seka-3072"
+        },
+        "topK": "={{ $fromAI('topK', 'Nombre de résultats demandé dans [Nombre de resultat de recherche] pour cette requête (entier entre 1 et 15, défaut 5)', 'number', 5) }}",
+        "options": {
+          "pineconeNamespace": "faq"
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000011",
+      "name": "DB3 - FAQ",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        520
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "BLQ0aP4VkOlLHcw4",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "8a1c3f10-1001-4b22-9a11-100000000012",
+      "name": "Embeddings Gemini DB1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        100,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "8a1c3f10-1001-4b22-9a11-100000000013",
+      "name": "Embeddings Gemini DB2",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        300,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "8a1c3f10-1001-4b22-9a11-100000000014",
+      "name": "Embeddings Gemini DB3",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        500,
+        740
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Node Code N8N - Parsing résilient & Validation du contrat [Data output]\nconst items = $input.all();\nconst results = [];\n\nfunction extractJSON(text) {\n  if (typeof text !== 'string') return text;\n  return text\n    .replace(/^\\s*`{3}\\s*json\\s*/i, '')\n    .replace(/^\\s*`+/, '')\n    .replace(/`+\\s*$/, '')\n    .trim();\n}\n\nfunction fixQuotesInJSON(jsonString) {\n  let result = '';\n  let inString = false;\n  let escapeNext = false;\n\n  for (let i = 0; i < jsonString.length; i++) {\n    const char = jsonString[i];\n    const nextNonSpace = jsonString.slice(i + 1).match(/\\S/);\n    const next = nextNonSpace ? nextNonSpace[0] : '';\n\n    if (escapeNext) { result += char; escapeNext = false; continue; }\n    if (char === '\\\\') { result += char; escapeNext = true; continue; }\n\n    if (char === '\"') {\n      if (!inString) {\n        inString = true;\n        result += char;\n      } else if ([':', ',', '}', ']', ''].includes(next)) {\n        inString = false;\n        result += char;\n      } else {\n        result += '\\\\\"';\n      }\n    } else {\n      result += char;\n    }\n  }\n  return result;\n}\n\nfunction parseJSONSafely(input) {\n  if (input !== null && typeof input === 'object') return input;\n  if (typeof input !== 'string') {\n    throw new Error(`Type d'entrée non supporté : ${typeof input}`);\n  }\n\n  const cleaned = extractJSON(input);\n  let firstError;\n\n  try { return JSON.parse(cleaned); } catch (e) { firstError = e; }\n\n  try {\n    const m = cleaned.match(/\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\]/);\n    if (m) return JSON.parse(m[0]);\n  } catch (e) { /* suite */ }\n\n  try {\n    return JSON.parse(fixQuotesInJSON(cleaned));\n  } catch (e) {\n    throw new Error(`Parsing JSON impossible après 3 tentatives: ${firstError.message}`);\n  }\n}\n\nfunction cleanString(s) {\n  return s\n    .replace(/\\\\n/g, '\\n')\n    .replace(/\\r\\n/g, '\\n')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim();\n}\n\nfunction refineJSON(data) {\n  if (typeof data === 'string') return cleanString(data);\n  if (data === null || typeof data !== 'object') return data;\n  if (Array.isArray(data)) return data.map(refineJSON);\n\n  const refined = {};\n  for (const [key, value] of Object.entries(data)) {\n    refined[key.trim()] = refineJSON(value);\n  }\n  return refined;\n}\n\nlet expectedIds = [];\ntry {\n  expectedIds = $('Code - Normalisation & Alea').first().json.expected_request_ids || [];\n} catch (e) {\n  expectedIds = [];\n}\n\nfor (const item of items) {\n  try {\n    const j = item.json;\n    const inputData =\n      j.output !== undefined && j.output !== null ? j.output :\n      j.text !== undefined && j.text !== null ? j.text :\n      j.content !== undefined && j.content !== null ? j.content :\n      j;\n\n    const parsedData = parseJSONSafely(inputData);\n    let refinedData = refineJSON(parsedData);\n\n    // Déballage si l'agent a encapsulé dans une clé 'data'\n    if (refinedData && typeof refinedData === 'object' && refinedData.data && !refinedData['Agent RAG']) {\n      refinedData = refinedData.data;\n    }\n\n    // Validation stricte des clés attendues pour chaque Requete + Agent RAG\n    for (const reqId of expectedIds) {\n      if (refinedData[reqId] === undefined) {\n        refinedData[reqId] = { erreur: 'Réponse manquante pour cette requête dans la sortie brute de l agent.' };\n      }\n    }\n    if (!refinedData['Agent RAG']) {\n      refinedData['Agent RAG'] = {\n        avis_personnel: 'Avis non généré automatiquement.',\n        analyse_croisee_bases: '',\n        lacunes_ou_nuances: [],\n        recommandations_pour_agent_projet: []\n      };\n    }\n\n    results.push({ json: refinedData });\n  } catch (error) {\n    results.push({\n      json: {\n        error: true,\n        message: error.message,\n        raw_output: item.json\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000015",
+      "name": "Code - Parse & Validate Data Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "8a1c3f10-1001-4b22-9a11-100000000016",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Data Input": {
+      "main": [
+        [
+          {
+            "node": "Code - Normalisation & Alea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Normalisation & Alea": {
+      "main": [
+        [
+          {
+            "node": "Agent RAG E-Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent RAG E-Audit": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse & Validate Data Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse & Validate Data Output": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector RAG",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector RAG",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector RAG",
+            "type": "ai_languageModel",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector RAG",
+            "type": "ai_languageModel",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Model Selector RAG": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent RAG E-Audit",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini DB1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "DB1 - Manuel de formation E-audit",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini DB2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "DB2 - Logiciel E-audit",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini DB3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "DB3 - FAQ",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB1 - Manuel de formation E-audit": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent RAG E-Audit",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB2 - Logiciel E-audit": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent RAG E-Audit",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB3 - FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent RAG E-Audit",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

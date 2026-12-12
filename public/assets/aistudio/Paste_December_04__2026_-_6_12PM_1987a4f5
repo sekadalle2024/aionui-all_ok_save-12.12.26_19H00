@@ -1,0 +1,893 @@
+- [switch router]
+    - les autres case restent inchanges de 1 a 51
+- Instructions de [switch router]
+    - Ajoute le ttaitement des reponse API de n8n du  case 52
+        - Case 52
+            - Description
+                - La reponse api n8n du case 52 est susceptible de contenir toutes les natures de reponses n8n qui ont ete deja implemente dans le fichier Serveur.Ts
+            - Affichage front end
+                - Etant donne que le case peut contenir toutes sortes et nombre de fichier en meme temps : doc, excel, modelisation design etc, nous avons decide que la reponse devait etre affichee en front end dans un menu accordeon, le meme genre de menu accordeon que pour le traitement des reponses des endpoints relatifs a l analyse de données et l echantillonage dans le  Case 50
+                - l implementation du Case 50 avec une transition des script de traitement des etapes d echantillonage du format python vers le format javascript a ete documente dans le dossier “Doc methode echantillonnage integration javascript”, situe a la racine du projet
+                - Chaque section du menu accordeon portera le nom de l etape de mission et avec la numerotation sequentiel. selon le [Exemple de [user_message]] envoye vers le endpoint
+            - Condition sur [user_message]
+                - user_message contient  “[Nature de [Etape de mission]]” 
+                "
+            - Endpoint n8n url
+                - private n8n Endpoint = https://2dl3ntnj.rpcld.co/webhook/architecture_conception_design
+            - [Exemple de [user_message]]
+                - 
+                
+                { "Data_etape_mission": { "[User_message] 1": [ "[Commande no] = 1", "[Logiciel]
+                = E-audit pro", "[Phase] = Phase de préparation", "[Etape de mission] = Lettre
+                de mission", "[Nature de [Etape de mission]] = [Modele document]", "[Etape
+                précédente] = Plan annuel d'audit", "[Etape suivante] = Cartographie des
+                risques", "[Mode] = Mode Document", "[Command] = [Modele document]",
+                "[Processus] = Octroi, garantie et suivi des crédits PME et des concours aux
+                apparentés - Africa Financial Bank", "[Thematique] = Audit du cycle Crédit :
+                crédits PME et concours aux apparentés", "[Nature de Modele document] = Lettre
+                de mission (ordre de mission) adressée par le Directeur de l'Audit Interne au
+                Directeur des Engagements pour notifier officiellement la mission, cadrer les
+                objectifs et imposer que le programme de travail découle de la cartographie des
+                risques selon la Fiche document n°81-82 de l'IFACI", "[Norme] = Norme 13.1
+                Communication relative à la mission ; Norme 13.3 Objectifs et périmètre de la
+                mission ; Norme 13.5 Ressources de la mission ; Norme 15.1 Communication des
+                résultats définitifs de la mission ; Circulaire n° 005-2017/CB/C de la
+                Commission Bancaire de l'UMOA (Art. 25, 40 et 47)", "[Objectif] = Notifier au
+                Directeur des Engagements l'événement déclencheur, le mandat, les objectifs
+                généraux et spécifiques, le périmètre prudentiel, l'équipe et les livrables de
+                la mission d'audit du cycle Crédit PME et apparentés, et poser le cadre
+                méthodologique imposant la déclinaison du programme de travail à partir de
+                l'évaluation des risques et de la lettre de mission.", "[Perimetre] = Ensemble
+                des crédits décaissés aux PME et totalité des concours directs et indirects
+                octroyés aux personnes physiques et morales apparentées (focus prioritaire sur
+                les engagements supérieurs à 100 000 000 FCFA), incluant le respect des plafonds
+                BCEAO (20 % grands risques, 5 % apparentés), la consultation du registre spécial
+                des apparentés, l'autorisation préalable du Conseil d'Administration et
+                l'inscription effective des garanties avant déblocage.", "[Expediteur] =
+                N'Guessan Aristide, Directeur de l'Audit Interne", "[Destinataire] = Touré
+                Salif, Directeur des Engagements", "[Copie] = Directeur Général ; Zadi Henri,
+                Président du Comité d'Audit", "[Objet] = Mission d'audit du cycle Crédit :
+                Octroi, garantie et suivi des crédits PME et des concours aux apparentés",
+                "[Table Couverture] = Désactivé", "[Table entete] = Activate", "[Table
+                presentation] = Désactivé", "[Table objectifs] = Désactivé", "[Table Travaux à
+                effectuer] = Désactivé", "[Table seance] = Désactivé", "[Modele de Table entete]
+                = Destinataire, Copie, Objet", "[Modele de Chapitre] = Aucun chapitre numéroté :
+                document rédigé sous forme de lettre administrative avec formule d'appel, 7
+                paragraphes structurés et formule de politesse", "[Modele de section] =
+                Paragraphe 1 : Événement déclencheur et mandat (plan annuel d'audit validé par
+                la DG et le Comité d'Audit, Art. 25 Circulaire 005-2017/CB/C) ; Paragraphe 2 :
+                Période prévisionnelle et objectifs (qualité de l'instruction, conformité des
+                délégations, validité des garanties, classification et dépréciation) ;
+                Paragraphe 3 : Périmètre PME (> 100 M FCFA) et apparentés, limites prudentielles
+                UMOA (20 % et 5 %), Art. 40 et 47 (autorisation préalable du Conseil
+                d'Administration, séparation commercial/risques, inscription préalable des
+                hypothèques et gages) et lien obligatoire avec la cartographie des risques pour
+                élaborer le programme de travail ; Paragraphe 4 : Équipe d'audit (Karim, Chef de
+                mission et deux auditeurs sous supervision directe du DAI N'Guessan Aristide,
+                indépendance Norme 7.1) ; Paragraphe 5 : Rôle de la Direction des Engagements,
+                accès aux dossiers, comités et registre spécial des apparentés, validation
+                contradictoire des FRAP ; Paragraphe 6 : Livrables et destinataires (rapport
+                provisoire, rapport définitif, synthèse exécutive au DG et au Président du
+                Comité d'Audit Zadi Henri) ; Paragraphe 7 : Proposition de date de réunion
+                d'ouverture avec Touré Salif et formule de politesse", "[Donnees de base] = Plan
+                annuel d'audit, Charte d'audit interne, Manuel des procédures crédit, Registre
+                spécial des apparentés, Circulaire n° 005-2017/CB/C", "[Directive de Style] =
+                Format lettre administrative (A4 portrait, 1 page maximum). Police Calibri 11
+                pt, texte justifié, interligne simple aéré. Bloc Destinataire / Copie / Objet en
+                tête avec libellés soulignés et filet bordeaux #7B1E3A. Aucune numérotation de
+                chapitres ni de sections et aucun saut de page.", "[Directive] = Ancrer
+                fermement le cadrage avec le Directeur des Engagements (Touré Salif) dès
+                l'ouverture et spécifier que le programme de travail sera décliné de cette
+                lettre après découpage du processus crédit et évaluation des risques, afin
+                d'exclure toute reprise mécanique d'un fichier Excel N-1.", "[Contraintes] =
+                Document d'une page maximum, ton formel conforme aux fiches IFACI 81-82, sans
+                reprendre le contenu détaillé du programme de travail.", "[Router] = Document",
+                "[Nb de page] = 1" ], "[User_message] 2": [ "[Commande no] = 2", "[Logiciel] =
+                E-audit pro", "[Phase] = Phase de préparation", "[Etape de mission] =
+                Cartographie des risques", "[Nature de [Etape de mission]] = [Cartographie des
+                risques]", "[Etape précédente] = Lettre de mission", "[Mode] = Mode Document",
+                "[Command] = /Cartographie des risques", "[Processus] = Octroi, garantie et
+                suivi des crédits PME et des concours aux apparentés - Africa Financial Bank",
+                "[Thematique] = Audit du cycle Crédit : crédits PME et concours aux apparentés",
+                "[Objectif] = Découper intégralement le processus crédit PME et apparentés, puis
+                identifier, coter et hiérarchiser les risques critiques d'octroi, de conflit
+                d'intérêts, de défaut de garantie et d'infraction prudentielle UMOA afin
+                d'orienter les travaux vers les zones à forte criticité (Norme 13.2 Évaluation
+                des risques dans le cadre de la mission, Norme 9.1).", "[Perimetre] = Chaîne
+                complète des crédits PME (> 100 000 000 FCFA) et des concours aux apparentés :
+                identification des liens d'apparentement et tenue du registre spécial,
+                instruction et analyse financière, prise de décision et autorisation préalable
+                du Conseil d'Administration, formalisation et inscription des garanties, mise en
+                force/déblocage dans le Core Banking, suivi des échéances, impayés et
+                déclassement.", "[Modele] = Sous processus, Tache cle, Operationnel, Risque
+                identifie, Cause racine, Consequence, Assertion, Probabilite, Impact, Criticite
+                brute, Dispositif de maitrise des risques, Controle audit attendu, Criticite
+                nette, Document", "[Extension] = Acteur concerne, Reference reglementaire",
+                "[Matrice de criticite] = Matrice numerique - 5 niveau", "[Integration] =
+                integration_min", "[Donnees de base] = Lettre de mission, Manuel des procédures
+                crédit, Registre spécial des apparentés, PV du Conseil d'Administration, État
+                des engagements > 100 M FCFA, Circulaire n° 005-2017/CB/C (Art. 25, 40 et 47)",
+                "[Directive] = Modéliser un découpage exhaustif du processus crédit permettant
+                d'éliminer les angles morts ; affecter une criticité critique aux risques
+                suivants : (1) octroi et déblocage de concours à une société liée à un
+                administrateur (ex. 245 M FCFA) sans autorisation préalable du Conseil
+                d'Administration en infraction à l'Article 47 de la Circulaire 005-2017/CB/C,
+                (2) dépassement des plafonds BCEAO (5 % apparentés, 20 % grands risques), (3)
+                déblocage de dossiers > 100 M FCFA sans inscription effective des hypothèques,
+                gages ou nantissements, (4) non-consultation du registre spécial des apparentés
+                et (5) cumul ou contournement de la séparation entre fonction commerciale et
+                analyse des risques.", "[Router] = Document", "[Nb de lignes] = 30" ],
+                "[User_message] 3": [ "[Commande no] = 3", "[Logiciel] = E-audit pro", "[Phase]
+                = Phase de préparation", "[Etape de mission] = Referentiel de controle interne",
+                "[Nature de [Etape de mission]] = [Modélisation]", "[Etape précédente] =
+                Cartographie des risques", "[Mode] = Mode Document", "[Command] = Etape de
+                mission", "[Processus] = Octroi, garantie et suivi des crédits PME et des
+                concours aux apparentés - Africa Financial Bank", "[Thematique] = Audit du cycle
+                Crédit : crédits PME et concours aux apparentés", "[Objectif] = Construire le
+                référentiel des contrôles clés d'autorisation, de gouvernance, de séparation des
+                tâches et de sécurisation juridique des garanties pour maîtriser les risques
+                critiques du cycle Crédit PME et apparentés (Norme 13.4 Critères d'évaluation,
+                Norme 9.1, Norme 13.2).", "[Perimetre] = Contrôles clés préventifs et détectifs
+                tout au long du circuit d'autorisation et de mise en place : détection des
+                apparentés, autorisation préalable du Conseil d'Administration, contrôle des
+                délégations et limites prudentielles BCEAO, avis indépendant des Risques,
+                contrôle juridique bloquant des garanties avant déblocage et supervision des
+                impayés.", "[Modele] = Sous processus, Tache cle, Objectif de controle, Risque,
+                Assertion, Controle cle attendu, Type de controle, Acteur concerne, Preuve
+                attendue, Document", "[Extension] = Reference reglementaire, Zone a risque",
+                "[Donnees de base] = Cartographie des risques, Manuel des procédures crédit,
+                Matrice des délégations de crédit, Registre spécial des apparentés, PV du
+                Conseil d'Administration, Circulaire n° 005-2017/CB/C", "[Directive] =
+                Privilégier des contrôles clés d'autorisation substantiels plutôt que des visas
+                de pure forme : exiger notamment le rapprochement systématique des bénéficiaires
+                effectifs avec le registre spécial des apparentés, le contrôle bloquant de
+                l'extrait de résolution préalable du Conseil d'Administration pour tout concours
+                aux apparentés (Art. 47), le verrouillage informatique dans le Core Banking
+                interdisant tout déblocage > 100 M FCFA sans bordereau d'inscription effective
+                des garanties, la séparation stricte entre commerciaux et analystes risques
+                (Art. 25) et le recalcul périodique des ratios 5 % et 20 %.", "[Router] =
+                Document", "[Nb de lignes] = 30" ], "[User_message] 4": [ "[Commande no] = 4",
+                "[Logiciel] = E-audit pro", "[Phase] = Phase de préparation", "[Etape de
+                mission] = Programme de travail", "[Nature de [Etape de mission]] = [Programme
+                de travail]", "[Etape précédente] = Referentiel de controle interne", "[Mode] =
+                Mode Document", "[Command] = Programme de travail", "[Processus] = Octroi,
+                garantie et suivi des crédits PME et des concours aux apparentés - Africa
+                Financial Bank", "[Thematique] = Audit du cycle Crédit : crédits PME et concours
+                aux apparentés", "[Objectif] = Élaborer un programme de travail composé de tests
+                d'audit ciblés et probants découlant directement de la lettre de mission, de la
+                cartographie des risques et du référentiel des contrôles clés d'autorisation,
+                afin d'éviter les contrôles génériques sans valeur ajoutée (Norme 13.6 Programme
+                de travail, Norme 13.5, Norme 14.1).", "[Perimetre] = Tests ciblés sur 100 % des
+                concours aux personnes apparentées et sur un échantillon stratifié des crédits
+                PME décaissés >= 100 000 000 FCFA, couvrant les PV du Conseil d'Administration,
+                le registre spécial des apparentés, les dossiers juridiques de garantie, le Core
+                Banking et la situation des impayés.", "[Modele] = Sous processus, Point de
+                controle, Risque, Assertion, Anomalies courantes, Controle audit, Nature du
+                test, Echantillon, Document", "[Extension] = Objectif de controle, Acteur
+                concerne, Priorite", "[Integration] = integration_min", "[Donnees de base] =
+                Lettre de mission, Cartographie des risques, Referentiel de controle interne,
+                État des engagements > 100 M FCFA, Registre spécial des apparentés, PV du
+                Conseil d'Administration, Dossiers de garanties et balance âgée", "[Directive] =
+                Bannir les vérifications superficielles de signatures de forme issues d'anciens
+                tableurs ; prescrire des tests ciblés obligatoires : (1) cadrage intégral des
+                engagements >= 100 M FCFA et des bénéficiaires effectifs avec le registre
+                spécial des apparentés et les PV du Conseil d'Administration (vérification de
+                l'antériorité de l'accord du Conseil par rapport à la date de déblocage), (2)
+                inspection des actes et bordereaux d'inscription réelle des hypothèques et
+                nantissements avant mise en force des fonds, (3) recalcul des limites
+                prudentielles BCEAO de 5 % et 20 %, et (4) revue des dossiers apparentés
+                présentant des impayés ou retards d'échéance dès l'arrêté semestriel.",
+                "[Router] = Document", "[Nb de lignes] = 25" ], "[User_message] 5": [ "[Commande
+                no] = 5", "[Logiciel] = E-audit pro", "[Phase] = Phase de préparation", "[Etape
+                de mission] = Questionnaire de controle interne", "[Nature de [Etape de
+                mission]] = [Modélisation]", "[Etape précédente] = Cartographie des risques",
+                "[Mode] = Mode Document", "[Command] = Etape de mission", "[Processus] = Caisse
+                siege", "[Thematique] = Audit des activites de caisses", "[Objectif] = Évaluer
+                la conception et l'existence des contrôles clés du dispositif de maîtrise des
+                risques de la caisse siège via un Questionnaire de Contrôle Interne (QCI) ciblé,
+                en amont des entretiens et du programme de travail (Norme 13.2 Évaluation des
+                risques dans le cadre de la mission, Norme 13.4 Critères d'évaluation,
+                Norme 9.1).", "[Perimetre] = Opérations de la caisse siège : alimentation de
+                caisse, encaissements, décaissements, gestion des bons provisoires, sécurité
+                physique du coffre, séparation des tâches, arrêtés quotidiens, inventaires
+                inopinés et comptabilisation au compte 571.", "[Modele] = Sous processus, Tache
+                cle, Objectif de controle, Question QCI, Risque, Assertion, Controle cle
+                attendu, Dispositif existant, Document, Evaluation preliminaire", "[Extension] =
+                Acteur concerne, Zone a risque", "[Integration] = integration_min", "[Donnees de
+                base] = Plan annuel d'audit, cartographie des risques, manuel des procédures",
+                "[Directive] = Formuler des questions de contrôle interne fermées et précises
+                adossées au manuel des procédures et à la cartographie des risques existante ;
+                cibler les points critiques (plafonds d'encaisse, autorisations préalables de
+                décaissement, apurement des bons provisoires, séparation des fonctions
+                caissier/comptable, double clé du coffre et inventaires inopinés) pour calibrer
+                efficacement les tests de 2 auditeurs seniors sur 6 jours.", "[Router] =
+                Document", "[Nb de lignes] = 30" ], "[User_message] 6": [ "[Commande no] = 6",
+                "[Logiciel] = E-audit pro", "[Phase] = Phase de préparation", "[Etape de
+                mission] = Compte rendu d’entretien", "[Nature de [Etape de mission]] = [Modele
+                document]", "[Etape précédente] = Questionnaire de controle interne", "[Mode] =
+                Mode Document", "[Command] = [Modele document]", "[Processus] = Caisse siege",
+                "[Thematique] = Audit des activites de caisses", "[Nature de Modele document] =
+                Compte rendu d'entretien préparatoire entre le Directeur de l'Audit Interne
+                (DAI) et le Directeur Administratif et Financier (DAF) portant sur le
+                fonctionnement réel et le dispositif de contrôle interne du processus Caisse
+                siège", "[Norme] = Norme 13.1 Communication relative à la mission ; Norme 13.2
+                Évaluation des risques dans le cadre de la mission ; Norme 14.1 Collecte
+                d'informations pour l'analyse et l'évaluation ; Norme 14.6 Documentation
+                relative à la mission", "[Objectif] = Comprendre l'organisation réelle de la
+                caisse siège, confronter le manuel des procédures aux pratiques opérationnelles
+                et identifier les zones à risques prioritaires pour orienter le programme de
+                travail exécuté par 2 auditeurs seniors sur 6 jours.", "[Perimetre] =
+                Gouvernance, habilitations, flux d'alimentation et de décaissements,
+                conservation physique des fonds, suivi des bons provisoires, arrêtés de caisse,
+                contrôles inopinés et rapprochement comptable (compte 571) de la caisse siège.",
+                "[Table Couverture] = Activate", "[Table entete] = Activate", "[Table
+                presentation] = Activate", "[Table objectifs] = Activate", "[Table Travaux à
+                effectuer] = Activate", "[Table seance] = Activate", "[Modele de Table entete] =
+                Client, Exercice, Preparer, Reviewer", "[Modele de Table presentation] =
+                Rubrique, Description", "[Modele de Table objectifs] = OBJECTIFS", "[Modele de
+                Table Travaux à effectuer] = no, travaux a effectuer", "[Modele de Table seance]
+                = Date, Acteurs, Duree, Ordre du jour", "[Modele de Chapitre] = 1. Description
+                opérationnelle du processus Caisse siège, 2. Dispositif de contrôle interne,
+                zones à risques et orientation de la mission", "[Modele de section] = Chapitre 1
+                : 1.1 Acteurs, gouvernance et séparation des fonctions, 1.2 Flux opérationnels
+                d'alimentation, d'encaissement, de décaissement et d'arrêté ; Chapitre 2 : 2.1
+                Activités de contrôle préventives et détectives, 2.2 Zones à risques et écarts
+                identifiés lors de l'entretien, 2.3 Synthèse et suites opérationnelles",
+                "[Modele de titre] = Section 1.1 : 1.1.1 Organisation et habilitations de la
+                caisse siège, 1.1.2 Séparation des tâches entre détention des fonds,
+                ordonnancement et comptabilisation ; Section 1.2 : 1.2.1 Alimentation de la
+                caisse et gestion des recettes, 1.2.2 Décaissements, bons de caisse provisoires
+                et arrêtés quotidiens ; Section 2.1 : 2.1.1 Contrôles manuels, hiérarchiques et
+                sécurité physique, 2.1.2 Contrôles détectifs, inventaires inopinés et
+                rapprochement SYSCOHADA ; Section 2.2 : 2.2.1 Faiblesses potentielles relevées
+                par rapport au manuel des procédures, 2.2.2 Zones à risques prioritaires pour la
+                mission ; Section 2.3 : 2.3.1 Collecte documentaire complémentaire, 2.3.2
+                Calibrage du programme de travail pour 2 auditeurs seniors sur 6 jours", "[Table
+                modele] = Section 1.1 : Acteur, Fonction, Tache cle, Risque de cumul ;
+                Section 2.1 : Point de controle, Type de controle, Frequence, Document
+                justificatif ; Section 2.2 : Zone a risque, Assertion, Causes potentielles,
+                Priorite d'audit", "[Donnees de base] = Plan annuel d'audit, cartographie des
+                risques, manuel des procédures", "[Directive de Style] = Appliquer [Style de
+                base] Word : format A4 paysage, police Calibri, couleur principale bordeaux
+                #7B1E3A, colonne Rubrique en fond rose #F2E6EA pour la table entête et la table
+                présentation, 2 acteurs maximum dans la table séance (DAI et DAF), table
+                objectifs sur 1 ligne et 2 phrases maximum, table travaux à effectuer sur 4
+                lignes maximum, chaque titre suivi de 2 paragraphes développés et
+                contextualisés, et section de synthèse et suites en fin de chapitre 2.",
+                "[Directive] = Formaliser les déclarations recueillies auprès du DAF sur
+                l'application effective du manuel des procédures et des mesures issues de la
+                cartographie des risques, afin d'alimenter directement le programme de travail
+                sans recourir à des contrôles génériques et en tenant compte de la contrainte
+                de 2 auditeurs seniors sur 6 jours.", "[Contraintes] = Respecter strictement la
+                hiérarchie Chapitres -> Sections -> Titres et intégrer les tables modèles
+                définies ; rédiger dans un ton formel, analytique et directement exploitable
+                pour la phase de réalisation.", "[Router] = Document", "[Nb de page] = 4" ],
+                "[User_message] 7": [ "[Commande no] = 7", "[Logiciel] = E-audit pro", "[Phase]
+                = Phase de préparation", "[Etape de mission] = Lettre de mission", "[Nature de
+                [Etape de mission]] = [Modele document]", "[Etape précédente] = Plan annuel
+                d'audit", "[Mode] = Mode Document", "[Command] = [Modele document]",
+                "[Processus] = Caisse siege", "[Thematique] = Audit des activites de caisses",
+                "[Nature de Modele document] = Lettre de mission (ordre de mission) adressée par
+                le Directeur de l'Audit Interne au Directeur Administratif et Financier pour
+                notifier officiellement la mission d'audit de la Caisse siège selon la Fiche
+                document n°81-82 de l'IFACI", "[Norme] = Norme 13.1 Communication relative à la
+                mission ; Norme 13.3 Objectifs et périmètre de la mission ; Norme 13.5
+                Ressources de la mission ; Norme 15.1 Communication des résultats définitifs de
+                la mission", "[Objectif] = Informer la Direction Administrative et Financière du
+                déclenchement de la mission d'audit de la Caisse siège inscrite au plan annuel
+                d'audit, en précisant le mandat, les objectifs de sécurisation des liquidités et
+                de fiabilité du compte SYSCOHADA 571, le périmètre, les ressources mobilisées (2
+                auditeurs seniors sur 6 jours) et le calendrier de restitution.", "[Perimetre] =
+                Opérations et dispositif de sécurité de la Caisse siège : approvisionnement via
+                compte 581, encaissements et remises en banque, décaissements et pièces
+                justificatives, apurement des bons provisoires, sécurité physique du
+                coffre-fort, arrêtés quotidiens, inventaires inopinés et comptabilisation au
+                compte 571.", "[Expediteur] = Directeur de l'Audit Interne (DAI)",
+                "[Destinataire] = Directeur Administratif et Financier (DAF)", "[Copie] =
+                Directeur Général ; Président du Comité d'Audit ; Chef Comptable ; Trésorier",
+                "[Objet] = Mission d'audit des activités de caisses : sécurité, régularité et
+                contrôle interne de la Caisse siège", "[Table Couverture] = Désactivé", "[Table
+                entete] = Activate", "[Table presentation] = Désactivé", "[Table objectifs] =
+                Désactivé", "[Table Travaux à effectuer] = Désactivé", "[Table seance] =
+                Désactivé", "[Modele de Table entete] = Destinataire, Copie, Objet", "[Modele de
+                Chapitre] = Aucun chapitre numéroté : lettre administrative formelle avec
+                formule d'appel, 7 paragraphes structurés et formule de politesse", "[Modele de
+                section] = Paragraphe 1 : Événement déclencheur et mandat (plan annuel d'audit
+                et cartographie des risques) ; Paragraphe 2 : Période de 6 jours ouvrés et
+                objectifs d'assurance ; Paragraphe 3 : Périmètre Caisse siège (manuel des
+                procédures, sécurité physique, plafond d'encaisse, bons provisoires, compte 571
+                SYSCOHADA révisé) ; Paragraphe 4 : Équipe d'audit (2 auditeurs seniors sous
+                supervision directe du DAI) ; Paragraphe 5 : Rôle de la DAF, accès aux
+                installations, pièces justificatives et échanges contradictoires par FRAP ;
+                Paragraphe 6 : Livrables (rapport provisoire, plan d'action, rapport définitif
+                et synthèse) ; Paragraphe 7 : Réunion d'ouverture et formule de politesse",
+                "[Donnees de base] = Plan annuel d'audit, cartographie des risques, manuel des
+                procédures", "[Directive de Style] = Format lettre administrative (A4
+                portrait, 1 page maximum). Police Calibri 11 pt, texte justifié, interligne
+                simple aéré. Bloc Destinataire / Copie / Objet en tête avec libellés soulignés
+                et filet bordeaux #7B1E3A. Aucune numérotation de chapitres ni de sections et
+                aucun saut de page.", "[Directive] = Mentionner expressément l'intervention de 2
+                auditeurs seniors sur 6 jours et solliciter l'accès permanent aux pièces, au
+                brouillard de caisse et au Grand-Livre (compte 571), tout en préservant le
+                caractère inopiné des inventaires physiques de caisse.", "[Contraintes] =
+                Document d'une page maximum, ton formel conforme aux fiches IFACI 81-82, sans
+                dévoiler le programme de travail détaillé.", "[Router] = Document", "[Nb de
+                page] = 1" ], "[User_message] 8": [ "[Commande no] = 8", "[Logiciel] = E-audit
+                pro", "[Phase] = Phase de préparation", "[Etape de mission] = Programme de
+                travail", "[Nature de [Etape de mission]] = [Programme de travail]", "[Etape
+                précédente] = Compte rendu d’entretien", "[Mode] = Mode Document", "[Command] =
+                Programme de travail", "[Processus] = Caisse siege", "[Thematique] = Audit des
+                activites de caisses", "[Objectif] = Formaliser les tests d'audit ciblés et
+                priorisés à exécuter sur la Caisse siège par 2 auditeurs seniors en 6 jours (12
+                jours-hommes), en couvrant les risques critiques de sécurité physique, de
+                fraude, d'apurement des bons provisoires et d'exactitude du compte 571
+                (Norme 13.6 Programme de travail, Norme 13.5).", "[Perimetre] = Opérations et
+                contrôles clés de la Caisse siège : alimentation via le compte 581, remises en
+                banque à J+1, régularité fiscale et hiérarchique des décaissements, suivi par
+                antériorité des bons de caisse provisoires, arrêtés quotidiens contradictoires,
+                plafond d'encaisse, sécurité du coffre (double clé/code), séparation des tâches
+                ERP et inventaires physiques inopinés.", "[Modele] = Sous processus, Tache cle,
+                Point de controle, Risque, Assertion, Anomalies courantes, Controle audit,
+                Nature du test, Echantillon, Document", "[Extension] = Objectif de controle,
+                Proprietaire du controle, Priorite", "[Integration] = integration_min",
+                "[Donnees de base] = Plan annuel d'audit, cartographie des risques, manuel des
+                procédures", "[Directive] = Calibrer les échantillons et priorités de contrôle
+                pour permettre une exécution complète par 2 auditeurs seniors sur 6 jours ;
+                intégrer obligatoirement un inventaire physique inopiné dès le démarrage, le
+                rapprochement du solde inventorié avec le brouillard et la balance générale
+                (compte 571), le contrôle à 100 % des bons provisoires ouverts > 48 h, la
+                vérification de la double clé/code du coffre-fort et le test de séparation des
+                tâches entre tenue de caisse et comptabilisation.", "[Router] = Document", "[Nb
+                de lignes] = 25" ], "[User_message] 9": [ "[Commande no] = 9", "[Logiciel] =
+                E-audit pro", "[Phase] = Phase de préparation", "[Etape de mission] = Cadrage de
+                la mission", "[Nature de [Etape de mission]] = [Modele document]", "[Etape
+                précédente] = Lettre de mission", "[Mode] = Mode Document", "[Command] = [Modele
+                document]", "[Processus] = Caisse siege", "[Thematique] = Audit des activites de
+                caisses", "[Nature de Modele document] = Note de cadrage opérationnel de la
+                mission d'audit de la Caisse siège précisant l'alignement stratégique, le
+                périmètre inclus/exclu, l'approche par les risques, la répartition des travaux
+                entre les 2 auditeurs seniors sur 6 jours et les jalons de supervision du DAI",
+                "[Norme] = Norme 13.2 Évaluation des risques dans le cadre de la mission ;
+                Norme 13.3 Objectifs et périmètre de la mission ; Norme 13.5 Ressources de la
+                mission ; Norme 12.3 Supervision et amélioration de la réalisation de la
+                mission", "[Objectif] = Structurer et valider le dispositif d'exécution de la
+                mission (objectifs, périmètre, risques ciblés, allocation optimisée des 2
+                auditeurs seniors sur 6 jours ouvrés et critères de supervision) afin de
+                garantir une couverture exhaustive des risques de caisse dans le délai
+                imparti.", "[Perimetre] = Cadrage de l'intervention sur la Caisse siège
+                uniquement (exclusion des caisses régionales/agences), couvrant le compte
+                SYSCOHADA 571 et le compte de virements internes 581, réparti en deux lots
+                opérationnels affectés aux 2 auditeurs seniors sur 6 jours (12 jours-hommes).",
+                "[Table Couverture] = Activate", "[Table entete] = Activate", "[Table
+                presentation] = Activate", "[Table objectifs] = Activate", "[Table Travaux à
+                effectuer] = Activate", "[Table seance] = Activate", "[Modele de Table entete] =
+                Client, Exercice, Preparer, Reviewer", "[Modele de Table presentation] =
+                Rubrique, Description", "[Modele de Table objectifs] = OBJECTIFS", "[Modele de
+                Table Travaux à effectuer] = no, travaux a effectuer", "[Modele de Table seance]
+                = Date, Acteurs, Duree, Ordre du jour", "[Modele de Chapitre] = 1. Cadrage
+                stratégique, objectifs et périmètre de la mission Caisse siège, 2. Approche par
+                les risques, organisation des 2 auditeurs seniors sur 6 jours et gouvernance de
+                la mission", "[Modele de section] = Chapitre 1 : 1.1 Ancrage au plan annuel
+                d'audit et enjeux de la caisse siège, 1.2 Délimitation du périmètre et critères
+                d'évaluation ; Chapitre 2 : 2.1 Priorisation des zones à risques issues de la
+                cartographie, 2.2 Allocation des ressources et rétroplanning sur 6 jours, 2.3
+                Supervision, livrables et synthèse", "[Modele de titre] = Section 1.1 : 1.1.1
+                Contexte et objectifs généraux d'assurance, 1.1.2 Objectifs spécifiques de
+                sécurité et de conformité SYSCOHADA ; Section 1.2 : 1.2.1 Sous-processus et
+                comptes inclus, 1.2.2 Exclusions de périmètre et interfaces bancaires ;
+                Section 2.1 : 2.1.1 Zones critiques issues de la cartographie des risques, 2.1.2
+                Choix d'échantillonnage et techniques d'audit ; Section 2.2 : 2.2.1 Répartition
+                des travaux entre Senior 1 et Senior 2, 2.2.2 Calendrier détaillé Jour 1 à
+                Jour 6 ; Section 2.3 : 2.3.1 Points de revue du DAI et gestion des
+                blocages, 2.3.2 Jalons de restitution et livrables finaux", "[Table modele] =
+                Section 1.2 : Sous-processus, Perimetre (Inclus/Exclu), Compte SYSCOHADA,
+                Document de reference ; Section 2.2 : Jour, Auditeur assigne, Etape et travaux
+                prevus, Livrable attendu", "[Donnees de base] = Plan annuel d'audit,
+                cartographie des risques, manuel des procédures", "[Directive de Style] =
+                Appliquer [Style de base] Word : format A4 paysage, police Calibri, couleur
+                principale bordeaux #7B1E3A, colonne Rubrique en fond rose #F2E6EA pour la table
+                entête et la table présentation, table objectifs sur 1 ligne et 2 phrases
+                maximum, table travaux à effectuer sur 4 lignes maximum, chaque titre suivi de 2
+                paragraphes développés et contextualisés, et section de synthèse en fin de
+                chapitre 2.", "[Directive] = Élaborer un plan de charge réaliste sur 6 jours
+                ouvrés pour 2 auditeurs seniors : Jour 1 (inventaire inopiné, entretien DAF, QCI
+                et collecte), Jours 2 à 4 (exécution des tests sur les décaissements, bons
+                provisoires, remises, sécurité physique et rapprochements 571/581), Jour 5
+                (revue superviseur, rédaction et validation contradictoire des FRAP), Jour 6
+                (synthèse, projet de rapport et clôture).", "[Contraintes] = Respecter
+                strictement la hiérarchie Chapitres -> Sections -> Titres et intégrer les tables
+                modèles de périmètre et de rétroplanning Jour 1 à Jour 6.", "[Router] =
+                Document", "[Nb de page] = 4" ], "[User_message] 10": [ "[Commande no] = 10",
+                "[Logiciel] = E-audit pro", "[Phase] = Phase de réalisation", "[Etape de
+                mission] = Feuille revision", "[Nature de [Etape de mission]] = [Feuille
+                revision]", "[Etape précédente] = Programme de travail", "[Mode] = Demo",
+                "[Command] = Couverture", "[Processus] = Caisse siege", "[Thematique] = Audit
+                des activites de caisses", "[Test] = AA200", "[Reference] = AA200-Caisse",
+                "[Contrôle] = Vérifier l'exhaustivité et la régularité des inventaires de
+                caisse, le rapprochement entre solde physique inventorié, solde du brouillard de
+                caisse et solde comptable du compte 571, ainsi que la conformité des pièces
+                justificatives et signatures de supervision", "[Modele de test] = N°, Date
+                inventaire, Réf. PV, Caissier, Solde Théorique (FCFA), Solde Physique (FCFA),
+                Justification écart, Sig. conformes", "[Nature de test] = Rapprochement", "[CTR
+                X] = 5", "[Assertions] = Validité, Exhaustivité, Comptabilisation, Évaluation,
+                Formalisation", "[Donnees de base] = Plan annuel d'audit, cartographie des
+                risques, manuel des procédures, PV d'inventaires de caisse siège, Brouillard de
+                caisse, Balance Générale et Grand-Livre du compte 571", "[Demo] = Activate",
+                "[Directive] = Générer la feuille de couverture/révision selon le Formatage data
+                Type 2 complet (tables 0 à 8 : Signature worksheet avec 2 auditeurs seniors en
+                Preparer et le DAI en Reviewer, présentation AA200-Caisse, objectifs, 5 travaux
+                à effectuer numérotés, Résultats des tests consolidés par assertion selon la
+                formule '[Assertion] : [Régularisation ou Non-conformité] sur les transactions
+                relatives au compte 571 - Caisse siège pour un montant de X FCFA au 31.12.N.
+                [Cause racine]', table 5 de test avec 5 colonnes de pointage CTR 1 à CTR 5 et
+                colonne Ecart calculée Solde Physique - Solde Théorique, table 6 Cross
+                references documentaire, table 7 Légendes, table 8 Revue manager DAI/Seniors) ;
+                simuler des lignes conformes et des lignes en anomalie (déficit lié à des bons
+                provisoires non justifiés, défaut de double signature, excédent non comptabilisé
+                au compte 7581) pour l'entraînement des auditeurs.", "[Nb de lignes] = 15" ],
+                "[User_message] 11": [ "[Commande no] = 11", "[Logiciel] = E-audit pro",
+                "[Phase] = Phase de conclusion", "[Etape de mission] = Frap", "[Nature de [Etape
+                de mission]] = [Frap]", "[Etape précédente] = Feuille revision", "[Mode] = Mode
+                Document", "[Command] = /Frap", "[Processus] = Caisse siege", "[Thematique] =
+                Audit des activites de caisses", "[Norme] = Norme 14.3 Évaluation des constats ;
+                Norme 14.2 Analyses et constats potentiels de la mission ; Norme 14.4
+                Recommandations et plans d'action", "[Objectif] = Formaliser les constats
+                d'audit relevés durant la phase de réalisation sur la Caisse siège en Fiche de
+                Révélation et d'Analyse de Problème (FRAP) structurée selon les normes CRIPP et
+                prête pour validation contradictoire avec le DAF lors de la réunion de
+                clôture.", "[Assertion] = Validité, Formalisation, Exhaustivité, Évaluation",
+                "[Anomalie] = Maintien de bons de caisse provisoires non apurés au-delà du délai
+                réglementaire, déficit de caisse non justifié par des pièces probantes et
+                absence de signature conjointe du superviseur sur les arrêtés de caisse siège en
+                violation du manuel des procédures.", "[Constat] = Sur l'échantillon testé à la
+                Caisse siège (compte SYSCOHADA 571), existence d'un écart de caisse non
+                justifié, de bons provisoires anciens non régularisés sous 48 heures et de
+                procès-verbaux d'arrêté quotidien dépourvus du visa contradictoire d'un
+                responsable habilité.", "[Donnees de base] = Feuille revision Caisse siege
+                (AA200-Caisse), Manuel des procédures, Cartographie des risques, PV
+                d'inventaires de caisse, Brouillard de caisse et Balance Générale du
+                compte 571", "[Directive] = Générer la FRAP selon le Formatage data Type 3
+                (table 1 métadonnées Norme 14.3, table 2 Intitulé percutant, table 3 Observation
+                rappelant la règle du manuel des procédures et l'étendue des tests menés sur 6
+                jours par les 2 auditeurs seniors, table 4 Constats factuels et chiffrés,
+                table 5 Risques de détournement, de perte financière, de dissimulation d'écarts
+                et de rejet fiscal des charges, table 6 Recommandations opérationnelles
+                concrètes avec contrôles de niveau 1 et 2 et écriture de régularisation
+                comptable SYSCOHADA le cas échéant).", "[Router] = Document" ] },
+                "Data_documents_entrants": [ { "Etape de mission": "Lettre de mission", "Nom
+                document": "Plan annuel d'audit interne et Charte d'audit interne (extrait cycle
+                Crédit)", "processus": "Octroi, garantie et suivi des crédits PME et des
+                concours aux apparentés - Africa Financial Bank", "cycle d activité": "Crédit
+                bancaire - Gouvernance et planification", "Nb de ligne": 20, "sections ou
+                colonnes": "Référence mission, Cycle, Processus, Niveau de risque, Période
+                prévisionnelle, Effectif alloué, Commanditaire, Références réglementaires UMOA",
+                "secteur d'activité": "Banque et établissements financiers UMOA (Côte d'Ivoire)"
+                }, { "Etape de mission": "Cartographie des risques", "Nom document": "Manuel des
+                procédures de crédit PME et Circulaire n° 005-2017/CB/C (Art. 25, 40 et 47)",
+                "processus": "Octroi, garantie et suivi des crédits PME et des concours aux
+                apparentés - Africa Financial Bank", "cycle d activité": "Crédit bancaire -
+                Gestion des risques", "Nb de ligne": 35, "sections ou colonnes":
+                "Sous-processus, Étape opérationnelle, Acteur, Règle prudentielle, Délégation de
+                pouvoir, Seuil d'approbation, Garantie exigée, Contrôle attendu", "secteur
+                d'activité": "Banque et établissements financiers UMOA (Côte d'Ivoire)" }, {
+                "Etape de mission": "Referentiel de controle interne", "Nom document": "Registre
+                spécial des personnes apparentées et procès-verbaux du Conseil
+                d'Administration", "processus": "Octroi, garantie et suivi des crédits PME et
+                des concours aux apparentés - Africa Financial Bank", "cycle d activité":
+                "Crédit bancaire - Gouvernance et conformité prudentielle", "Nb de ligne": 30,
+                "sections ou colonnes": "ID Apparenté, Raison sociale, Lien avec
+                administrateur/dirigeant, Date résolution Conseil, Plafond autorisé (FCFA),
+                Encours total (FCFA), Ratio fonds propres (%)", "secteur d'activité": "Banque et
+                établissements financiers UMOA (Côte d'Ivoire)" }, { "Etape de mission":
+                "Programme de travail", "Nom document": "État Core Banking des engagements PME
+                
+                > = 100 M FCFA, registre des garanties et balance âgée des impayés", "processus":
+                "Octroi, garantie et suivi des crédits PME et des concours aux apparentés -
+                Africa Financial Bank", "cycle d activité": "Crédit bancaire - Octroi, garanties
+                et suivi", "Nb de ligne": 45, "sections ou colonnes": "N° Dossier, Client,
+                Catégorie (PME/Apparenté), Montant décaissé (FCFA), Date déblocage, Date accord
+                Conseil, Type garantie, Date inscription hypothèque, Statut échéance, Montant
+                impayé (FCFA)", "secteur d'activité": "Banque et établissements financiers UMOA
+                (Côte d'Ivoire)" }, { "Etape de mission": "Questionnaire de controle interne",
+                "Nom document": "Manuel des procédures administratives, comptables et
+                financières — Cycle Trésorerie Caisse", "processus": "Caisse siege", "cycle d
+                activité": "Trésorerie - Gestion et sécurité de la caisse", "Nb de ligne": 30,
+                "sections ou colonnes": "Sous-processus, Tâche opérationnelle, Acteur habilité,
+                Plafond d'encaisse, Délai remise en banque, Délai apurement bon provisoire,
+                Contrôle préventif, Document support", "secteur d'activité": "Entreprises
+                industrielles et commerciales (Zone OHADA / Côte d'Ivoire)" }, { "Etape de
+                mission": "Cadrage de la mission", "Nom document": "Plan annuel d'audit interne
+                et cartographie des risques du cycle Trésorerie", "processus": "Caisse siege",
+                "cycle d activité": "Trésorerie - Planification et maîtrise des risques", "Nb de
+                ligne": 25, "sections ou colonnes": "Code risque, Sous-processus, Risque
+                identifié, Probabilité, Impact, Criticité brute, Dispositif de maîtrise
+                existant, Criticité nette, Priorité d'audit", "secteur d'activité": "Entreprises
+                industrielles et commerciales (Zone OHADA / Côte d'Ivoire)" }, { "Etape de
+                mission": "Feuille revision", "Nom document": "Brouillard de caisse,
+                procès-verbaux d'inventaire physique et Grand-Livre / Balance Générale du compte
+                SYSCOHADA 571", "processus": "Caisse siege", "cycle d activité": "Trésorerie -
+                Révision et contrôle des comptes", "Nb de ligne": 40, "sections ou colonnes":
+                "N° Pièce, Date opération, Libellé, Compte SYSCOHADA (571/581/7581), Solde
+                Théorique (FCFA), Solde Physique (FCFA), Écart (FCFA), Réf Bon Provisoire,
+                Ancienneté (jours), Visas caissier/superviseur", "secteur d'activité":
+                "Entreprises industrielles et commerciales (Zone OHADA / Côte d'Ivoire)" } ] }
+                > 
+                - 
+                
+            - [reponse endpoint workflow case 52]
+                - Description de [reponse endpoint workflow case 52]
+                    - Il est encapule dans une variable “Data_integrale” du workflow n8n, et variable “Data_integrale” contient ensuite un ou plusieurs  Exemple de [Type X] de [Formatage data]
+                - [Exemple de  [reponse endpoint workflow case 52]
+                    - 
+                    
+                    [
+                    {
+                    "Data_integrale": [
+                    {
+                    "data": {
+                    "Etape mission - Fichier des immobilisations consolidé et tests BB040": [
+                    {
+                    "table 1": {
+                    "Etape de mission": "Modélisation et Standardisation - Fichier des Immobilisations & État des Ventes",
+                    "Norme": "Norme ISA 500 (Éléments probants) & Norme 13.6 (Programme de travail)",
+                    "Méthode": "Modélisation analytique par extraction Sage 100 et cross-references BB040",
+                    "Reference": "MOD-IMM-VENTES-001"
+                    }
+                    },
+                    {
+                    "table 2 - Etat des ventes annuel consolidé (7 produits) Sage 100": [
+                    {
+                    "No": "1",
+                    "Code Produit": "PRD-01",
+                    "Désignation Produit": "Huile Végétale Raffinée 1L (Bidon)",
+                    "Exercice N (FCFA)": "18 500 000",
+                    "Exercice N-1 (FCFA)": "16 200 000",
+                    "Écart Valeur (FCFA)": "+2 300 000",
+                    "Écart %": "+14.20%",
+                    "X-Ref": "[BB040-01]"
+                    },
+                    {
+                    "No": "2",
+                    "Code Produit": "PRD-02",
+                    "Désignation Produit": "Huile Végétale Raffinée 5L (Bidon)",
+                    "Exercice N (FCFA)": "24 200 000",
+                    "Exercice N-1 (FCFA)": "22 100 000",
+                    "Écart Valeur (FCFA)": "+2 100 000",
+                    "Écart %": "+9.50%",
+                    "X-Ref": "[BB040-02]"
+                    },
+                    {
+                    "No": "3",
+                    "Code Produit": "PRD-03",
+                    "Désignation Produit": "Huile Végétale Raffinée 20L (Fût)",
+                    "Exercice N (FCFA)": "31 000 000",
+                    "Exercice N-1 (FCFA)": "29 500 000",
+                    "Écart Valeur (FCFA)": "+1 500 000",
+                    "Écart %": "+5.08%",
+                    "X-Ref": "[BB040-03]"
+                    },
+                    {
+                    "No": "4",
+                    "Code Produit": "PRD-04",
+                    "Désignation Produit": "Savon de Ménage Blanc 500g",
+                    "Exercice N (FCFA)": "12 800 000",
+                    "Exercice N-1 (FCFA)": "13 500 000",
+                    "Écart Valeur (FCFA)": "-700 000",
+                    "Écart %": "-5.19%",
+                    "X-Ref": "[BB040-04]"
+                    },
+                    {
+                    "No": "5",
+                    "Code Produit": "PRD-05",
+                    "Désignation Produit": "Savon de Ménage Couleur 1kg",
+                    "Exercice N (FCFA)": "9 400 000",
+                    "Exercice N-1 (FCFA)": "8 900 000",
+                    "Écart Valeur (FCFA)": "+500 000",
+                    "Écart %": "+5.62%",
+                    "X-Ref": "[BB040-05]"
+                    },
+                    {
+                    "No": "6",
+                    "Code Produit": "PRD-06",
+                    "Désignation Produit": "Tourteau de Soja (Sous-produit)",
+                    "Exercice N (FCFA)": "7 600 000",
+                    "Exercice N-1 (FCFA)": "6 800 000",
+                    "Écart Valeur (FCFA)": "+800 000",
+                    "Écart %": "+11.76%",
+                    "X-Ref": "[BB040-06]"
+                    },
+                    {
+                    "No": "7",
+                    "Code Produit": "PRD-07",
+                    "Désignation Produit": "Graisse Végétale Industrielle",
+                    "Exercice N (FCFA)": "5 500 000",
+                    "Exercice N-1 (FCFA)": "5 000 000",
+                    "Écart Valeur (FCFA)": "+500 000",
+                    "Écart %": "+10.00%",
+                    "X-Ref": "[BB040-07]"
+                    }
+                    ]
+                    },
+                    {
+                    "table 3 - Leadsheet consolidée en JSON (Fichier des immobilisations et tests)": [
+                    {
+                    "No": "1",
+                    "Exercice N (FCFA)": "109 000 000",
+                    "Exercice N-1 (FCFA)": "102 000 000",
+                    "Ecart valeur (FCFA)": "+7 000 000",
+                    "Ecart %": "+6.86%",
+                    "X-ref": "[BB040-01]"
+                    },
+                    {
+                    "No": "2",
+                    "Exercice N (FCFA)": "45 500 000",
+                    "Exercice N-1 (FCFA)": "41 200 000",
+                    "Ecart valeur (FCFA)": "+4 300 000",
+                    "Ecart %": "+10.44%",
+                    "X-ref": "[BB040-02]"
+                    },
+                    {
+                    "No": "3",
+                    "Exercice N (FCFA)": "82 100 000",
+                    "Exercice N-1 (FCFA)": "78 000 000",
+                    "Ecart valeur (FCFA)": "+4 100 000",
+                    "Ecart %": "+5.26%",
+                    "X-ref": "[BB040-03]"
+                    },
+                    {
+                    "No": "4",
+                    "Exercice N (FCFA)": "15 300 000",
+                    "Exercice N-1 (FCFA)": "16 000 000",
+                    "Ecart valeur (FCFA)": "-700 000",
+                    "Ecart %": "-4.38%",
+                    "X-ref": "[BB040-04]"
+                    },
+                    {
+                    "No": "5",
+                    "Exercice N (FCFA)": "28 400 000",
+                    "Exercice N-1 (FCFA)": "25 000 000",
+                    "Ecart valeur (FCFA)": "+3 400 000",
+                    "Ecart %": "+13.60%",
+                    "X-ref": "[BB040-05]"
+                    }
+                    ]
+                    }
+                    ]
+                    }
+                    },
+                    {
+                    "data": {
+                    "Etape mission - Cartographie des risques": [
+                    {
+                    "table 1": {
+                    "Etape de mission": "Cartographie des risques",
+                    "Norme": "13.2 Évaluation des risques dans le cadre de la mission",
+                    "Processus": "Sécurité de la trésorerie caisse",
+                    "Reference": "CART-CAISSE-001"
+                    }
+                    },
+                    {
+                    "table 2": [
+                    {
+                    "no": 1,
+                    "Sous-processus": "Arrêté de caisse",
+                    "Tâche clé": "Effectuer l'arrêté de caisse quotidien et le comptage physique",
+                    "Risque identifié": "Détournement d'espèces, erreur de comptage non détectée et dissimulation d'écarts par cavalerie.",
+                    "Cause racine": "Absence de comptage contradictoire systématique en fin de journée et non-respect des procédures de billetterie.",
+                    "Impact": "Majeur",
+                    "Probabilité": "Forte",
+                    "Criticité": "Élevée",
+                    "Dispositif de maîtrise des risques": "Double signature obligatoire sur le PV d'inventaire et supervision inopinée par le chef comptable.",
+                    "Criticité nette": "Faible"
+                    },
+                    {
+                    "no": 2,
+                    "Sous-processus": "Surveillance de l'encaisse",
+                    "Tâche clé": "Surveiller le niveau de l'encaisse par rapport aux plafonds autorisés",
+                    "Risque identifié": "Vol ou perte aggravée en cas de sinistre physique et coût d'opportunité lié aux fonds oisifs non placés.",
+                    "Cause racine": "Défaut de suivi en temps réel des soldes de caisse et absence d'alerte automatisée en cas de dépassement de seuil.",
+                    "Impact": "Critique",
+                    "Probabilité": "Moyenne",
+                    "Criticité": "Élevée",
+                    "Dispositif de maîtrise des risques": "Paramétrage d'un seuil d'alerte dans l'ERP et virement de nivellement automatique vers la banque.",
+                    "Criticité nette": "Faible"
+                    },
+                    {
+                    "no": 3,
+                    "Sous-processus": "Remises en banque",
+                    "Tâche clé": "Effectuer les remises en banque des espèces et des chèques reçus",
+                    "Risque identifié": "Perte ou agression lors du convoyage de fonds, retard de disponibilité et rejet de chèques impayés hors délais.",
+                    "Cause racine": "Non-respect du délai de remise à J+1 et absence de recours systématique à une société de transport de fonds agréée.",
+                    "Impact": "Critique",
+                    "Probabilité": "Forte",
+                    "Criticité": "Élevée",
+                    "Dispositif de maîtrise des risques": "Planification stricte des convoyages sécurisés et rapprochement bimensuel des bordereaux de versement.",
+                    "Criticité nette": "Moyen"
+                    },
+                    {
+                    "no": 4,
+                    "Sous-processus": "Gestion des dépenses",
+                    "Tâche clé": "Justifier et comptabiliser les dépenses de caisse (menues dépenses)",
+                    "Risque identifié": "Paiement de dépenses non autorisées, fictives ou sans pièce probante et risque de redressement fiscal (rejet de charges).",
+                    "Cause racine": "Validation décentralisée des bons de caisse provisoires sans l'avis préalable du contrôle budgétaire.",
+                    "Impact": "Majeur",
+                    "Probabilité": "Forte",
+                    "Criticité": "Élevée",
+                    "Dispositif de maîtrise des risques": "Plafond unitaire bloqué à 100 000 FCFA dans l'ERP et exigence d'une facture originale acquittée avant apurement.",
+                    "Criticité nette": "Faible"
+                    },
+                    {
+                    "no": 5,
+                    "Sous-processus": "Sécurité physique",
+                    "Tâche clé": "Assurer la sécurité physique des fonds et la gestion des accès au coffre",
+                    "Risque identifié": "Vol interne par absence de séparation des accès ou intrusion externe facilitée par un défaut de sécurisation du coffre.",
+                    "Cause racine": "Détention unique des clés et codes du coffre par le caissier sans disjonction ni vidéosurveillance active.",
+                    "Impact": "Critique",
+                    "Probabilité": "Moyenne",
+                    "Criticité": "Élevée",
+                    "Dispositif de maîtrise des risques": "Combinaison secrète fractionnée entre le caissier et le DAF, double serrure et installation de caméras de surveillance.",
+                    "Criticité nette": "Faible"
+                    }
+                    ]
+                    }
+                    ]
+                    }
+                    },
+                    {
+                    "source": "Data_etape_mission",
+                    "id": "[User_message] 4",
+                    "command": "Programme de travail",
+                    "nature": "[Programme de travail]",
+                    "route": "[Programme de travail]",
+                    "nature_cle": "Nature de [Etape de mission]",
+                    "nature_mode": "exacte",
+                    "etape_prevue": true,
+                    "nature_conforme": true,
+                    "fields": {
+                    "Commande no": "4",
+                    "Logiciel": "E-audit pro",
+                    "Phase": "Phase de préparation",
+                    "Etape de mission": "Programme de travail",
+                    "Nature de [Etape de mission]": "[Programme de travail]",
+                    "Etape précédente": "Referentiel de controle interne",
+                    "Mode": "Mode Document",
+                    "Command": "Programme de travail",
+                    "Processus": "Octroi, garantie et suivi des crédits PME et des concours aux apparentés - Africa Financial Bank",
+                    "Thematique": "Audit du cycle Crédit : crédits PME et concours aux apparentés",
+                    "Objectif": "Élaborer un programme de travail composé de tests d'audit ciblés et probants découlant directement de la lettre de mission, de la cartographie des risques et du référentiel des contrôles clés d'autorisation, afin d'éviter les contrôles génériques sans valeur ajoutée (Norme 13.6 Programme de travail, Norme 13.5, Norme 14.1).",
+                    "Perimetre": "Tests ciblés sur 100 % des concours aux personnes apparentées et sur un échantillon stratifié des crédits PME décaissés >= 100 000 000 FCFA, couvrant les PV du Conseil d'Administration, le registre spécial des apparentés, les dossiers juridiques de garantie, le Core Banking et la situation des impayés.",
+                    "Modele": "Sous processus, Point de controle, Risque, Assertion, Anomalies courantes, Controle audit, Nature du test, Echantillon, Document",
+                    "Extension": "Objectif de controle, Acteur concerne, Priorite",
+                    "Integration": "integration_min",
+                    "Donnees de base": "Lettre de mission, Cartographie des risques, Referentiel de controle interne, État des engagements > 100 M FCFA, Registre spécial des apparentés, PV du Conseil d'Administration, Dossiers de garanties et balance âgée",
+                    "Directive": "Bannir les vérifications superficielles de signatures de forme issues d'anciens tableurs ; prescrire des tests ciblés obligatoires : (1) cadrage intégral des engagements >= 100 M FCFA et des bénéficiaires effectifs avec le registre spécial des apparentés et les PV du Conseil d'Administration (vérification de l'antériorité de l'accord du Conseil par rapport à la date de déblocage), (2) inspection des actes et bordereaux d'inscription réelle des hypothèques et nantissements avant mise en force des fonds, (3) recalcul des limites prudentielles BCEAO de 5 % et 20 %, et (4) revue des dossiers apparentés présentant des impayés ou retards d'échéance dès l'arrêté semestriel.",
+                    "Router": "Document",
+                    "Nb de lignes": "25"
+                    },
+                    "niveaux": {},
+                    "lines": [
+                    "[Commande no] = 4",
+                    "[Logiciel] = E-audit pro",
+                    "[Phase] = Phase de préparation",
+                    "[Etape de mission] = Programme de travail",
+                    "[Nature de [Etape de mission]] = [Programme de travail]",
+                    "[Etape précédente] = Referentiel de controle interne",
+                    "[Mode] = Mode Document",
+                    "[Command] = Programme de travail",
+                    "[Processus] = Octroi, garantie et suivi des crédits PME et des concours aux apparentés - Africa Financial Bank",
+                    "[Thematique] = Audit du cycle Crédit : crédits PME et concours aux apparentés",
+                    "[Objectif] = Élaborer un programme de travail composé de tests d'audit ciblés et probants découlant directement de la lettre de mission, de la cartographie des risques et du référentiel des contrôles clés d'autorisation, afin d'éviter les contrôles génériques sans valeur ajoutée (Norme 13.6 Programme de travail, Norme 13.5, Norme 14.1).",
+                    "[Perimetre] = Tests ciblés sur 100 % des concours aux personnes apparentées et sur un échantillon stratifié des crédits PME décaissés >= 100 000 000 FCFA, couvrant les PV du Conseil d'Administration, le registre spécial des apparentés, les dossiers juridiques de garantie, le Core Banking et la situation des impayés.",
+                    "[Modele] = Sous processus, Point de controle, Risque, Assertion, Anomalies courantes, Controle audit, Nature du test, Echantillon, Document",
+                    "[Extension] = Objectif de controle, Acteur concerne, Priorite",
+                    "[Integration] = integration_min",
+                    "[Donnees de base] = Lettre de mission, Cartographie des risques, Referentiel de controle interne, État des engagements > 100 M FCFA, Registre spécial des apparentés, PV du Conseil d'Administration, Dossiers de garanties et balance âgée",
+                    "[Directive] = Bannir les vérifications superficielles de signatures de forme issues d'anciens tableurs ; prescrire des tests ciblés obligatoires : (1) cadrage intégral des engagements >= 100 M FCFA et des bénéficiaires effectifs avec le registre spécial des apparentés et les PV du Conseil d'Administration (vérification de l'antériorité de l'accord du Conseil par rapport à la date de déblocage), (2) inspection des actes et bordereaux d'inscription réelle des hypothèques et nantissements avant mise en force des fonds, (3) recalcul des limites prudentielles BCEAO de 5 % et 20 %, et (4) revue des dossiers apparentés présentant des impayés ou retards d'échéance dès l'arrêté semestriel.",
+                    "[Router] = Document",
+                    "[Nb de lignes] = 25"
+                    ]
+                    },
+                    {
+                    "source": "Data_etape_mission",
+                    "id": "[User_message] 8",
+                    "command": "Programme de travail",
+                    "nature": "[Programme de travail]",
+                    "route": "[Programme de travail]",
+                    "nature_cle": "Nature de [Etape de mission]",
+                    "nature_mode": "exacte",
+                    "etape_prevue": true,
+                    "nature_conforme": true,
+                    "fields": {
+                    "Commande no": "8",
+                    "Logiciel": "E-audit pro",
+                    "Phase": "Phase de préparation",
+                    "Etape de mission": "Programme de travail",
+                    "Nature de [Etape de mission]": "[Programme de travail]",
+                    "Etape précédente": "Compte rendu d’entretien",
+                    "Mode": "Mode Document",
+                    "Command": "Programme de travail",
+                    "Processus": "Caisse siege",
+                    "Thematique": "Audit des activites de caisses",
+                    "Objectif": "Formaliser les tests d'audit ciblés et priorisés à exécuter sur la Caisse siège par 2 auditeurs seniors en 6 jours (12 jours-hommes), en couvrant les risques critiques de sécurité physique, de fraude, d'apurement des bons provisoires et d'exactitude du compte 571 (Norme 13.6 Programme de travail, Norme 13.5).",
+                    "Perimetre": "Opérations et contrôles clés de la Caisse siège : alimentation via le compte 581, remises en banque à J+1, régularité fiscale et hiérarchique des décaissements, suivi par antériorité des bons de caisse provisoires, arrêtés quotidiens contradictoires, plafond d'encaisse, sécurité du coffre (double clé/code), séparation des tâches ERP et inventaires physiques inopinés.",
+                    "Modele": "Sous processus, Tache cle, Point de controle, Risque, Assertion, Anomalies courantes, Controle audit, Nature du test, Echantillon, Document",
+                    "Extension": "Objectif de controle, Proprietaire du controle, Priorite",
+                    "Integration": "integration_min",
+                    "Donnees de base": "Plan annuel d'audit, cartographie des risques, manuel des procédures",
+                    "Directive": "Calibrer les échantillons et priorités de contrôle pour permettre une exécution complète par 2 auditeurs seniors sur 6 jours ; intégrer obligatoirement un inventaire physique inopiné dès le démarrage, le rapprochement du solde inventorié avec le brouillard et la balance générale (compte 571), le contrôle à 100 % des bons provisoires ouverts > 48 h, la vérification de la double clé/code du coffre-fort et le test de séparation des tâches entre tenue de caisse et comptabilisation.",
+                    "Router": "Document",
+                    "Nb de lignes": "25"
+                    },
+                    "niveaux": {},
+                    "lines": [
+                    "[Commande no] = 8",
+                    "[Logiciel] = E-audit pro",
+                    "[Phase] = Phase de préparation",
+                    "[Etape de mission] = Programme de travail",
+                    "[Nature de [Etape de mission]] = [Programme de travail]",
+                    "[Etape précédente] = Compte rendu d’entretien",
+                    "[Mode] = Mode Document",
+                    "[Command] = Programme de travail",
+                    "[Processus] = Caisse siege",
+                    "[Thematique] = Audit des activites de caisses",
+                    "[Objectif] = Formaliser les tests d'audit ciblés et priorisés à exécuter sur la Caisse siège par 2 auditeurs seniors en 6 jours (12 jours-hommes), en couvrant les risques critiques de sécurité physique, de fraude, d'apurement des bons provisoires et d'exactitude du compte 571 (Norme 13.6 Programme de travail, Norme 13.5).",
+                    "[Perimetre] = Opérations et contrôles clés de la Caisse siège : alimentation via le compte 581, remises en banque à J+1, régularité fiscale et hiérarchique des décaissements, suivi par antériorité des bons de caisse provisoires, arrêtés quotidiens contradictoires, plafond d'encaisse, sécurité du coffre (double clé/code), séparation des tâches ERP et inventaires physiques inopinés.",
+                    "[Modele] = Sous processus, Tache cle, Point de controle, Risque, Assertion, Anomalies courantes, Controle audit, Nature du test, Echantillon, Document",
+                    "[Extension] = Objectif de controle, Proprietaire du controle, Priorite",
+                    "[Integration] = integration_min",
+                    "[Donnees de base] = Plan annuel d'audit, cartographie des risques, manuel des procédures",
+                    "[Directive] = Calibrer les échantillons et priorités de contrôle pour permettre une exécution complète par 2 auditeurs seniors sur 6 jours ; intégrer obligatoirement un inventaire physique inopiné dès le démarrage, le rapprochement du solde inventorié avec le brouillard et la balance générale (compte 571), le contrôle à 100 % des bons provisoires ouverts > 48 h, la vérification de la double clé/code du coffre-fort et le test de séparation des tâches entre tenue de caisse et comptabilisation.",
+                    "[Router] = Document",
+                    "[Nb de lignes] = 25"
+                    ]
+                    },
+                    {
+                    "Etape de mission": "Programme de travail",
+                    "Nom document": "État Core Banking des engagements PME >= 100 M FCFA, registre des garanties et balance âgée des impayés",
+                    "processus": "Octroi, garantie et suivi des crédits PME et des concours aux apparentés - Africa Financial Bank",
+                    "cycle d activité": "Crédit bancaire - Octroi, garanties et suivi",
+                    "Nb de ligne": 45,
+                    "sections ou colonnes": "N° Dossier, Client, Catégorie (PME/Apparenté), Montant décaissé (FCFA), Date déblocage, Date accord Conseil, Type garantie, Date inscription hypothèque, Statut échéance, Montant impayé (FCFA)",
+                    "secteur d'activité": "Banque et établissements financiers UMOA (Côte d'Ivoire)",
+                    "source": "Data_documents_entrants",
+                    "index": "3",
+                    "command": "Programme de travail",
+                    "nature": "",
+                    "route": "[Programme de travail]",
+                    "nature_cle": "",
+                    "nature_mode": "absente",
+                    "etape_prevue": true,
+                    "nature_conforme": false
+                    }
+                    ]
+                    }
+                    ]
+                    
+- [Tache]
+    - Mettre en oeuvre le traitement des reponse API en provenance du  workflow n8n relatif  au case 52, decrit dans Instructions de [switch router]
+    - le fichier server.ts a la racine du dossier traite les appels et reponse API vers nos multiple workflow n8n. Pour rappels il a ete clone a partir du script ClaraAPiservices.ts qui etait un script de notre ancien projet Claraverse et qui jouait le meme role que le fichier server.ts a la racine du projet
+    - integrer dans le fichier server.ts,  le fichier de traitement des appels API vers nos multiples endpoint n8n la nouvelle route du case 52 en tenant compte de [Formatage data], [Etape de mission], Instructions de [switch router]
+    - [Tache actualise]
+- [Tache actualise ]
+    - Nous avons mis en oeuvre [Tache], en creant une route pour le case 52 dans server.ts, ainsi que le traitement de la reponse en provenance du endpoint n8n lie
+    - reponse endpoint workflow case 52] a ete bien generer dans le workflow, voir capture
+    - Nous observons que le workflow n8n du case 52 a ete execute jusqu a la fin, mais il existe une erreur dans le node, voir Node [Send Callback to E-audit2]
+    - le workflow du case 52 a ete duplique, ensuite modifie  a partir du workflow “workflow_integration_document_async.json” dans le dossier “Doc n8n time out cloudflare”n voir egalement le workflow du case 52 dans le meme dossier avec “workflow nature de test case 52.json”
+    - en front end, la reponse a ete lance vers le workflow du case 52, mais la reponse n est jamais revenue. Peut etre que notre workflow du case 52 a herite d une erreur lors de la creation par duplication de “workflow_integration_document_async.json”
+    - 
+    - Node [Send Callback to E-audit2]
+        - 
+        
+        
+        {
+        "error": {
+        "message": "404 - \"<!DOCTYPE html>\\n<html lang=en>\\n  <meta charset=utf-8>\\n  <meta name=viewport content=\\\"initial-scale=1, minimum-scale=1, width=device-width\\\">\\n  <title>Error 404 (Not Found)!!1</title>\\n  <style>\\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url([//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}\\n  </style>\\n  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>\\n  <p><b>404.</b> <ins>That’s an error.</ins>\\n  <p>The requested URL <code>/api/n8n/callback/job_1796405084650_mb8q2w</code> was not found on this server.  <ins>That’s all we know.</ins>\\n\"",
+        "name": "AxiosError",
+        "stack": "AxiosError: Request failed with status code 404\n    at settle (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:2530:12)\n    at RedirectableRequest.handleResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:4731:9)\n    at RedirectableRequest.emit (node:events:526:24)\n    at RedirectableRequest.*processResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.1_debug@4.4.3_supports-color@8.1.1*/node_modules/follow-redirects/index.js:433:10)\n    at ClientRequest.RedirectableRequest.*onNativeResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.1_debug@4.4.3_supports-color@8.1.1*/node_modules/follow-redirects/index.js:109:12)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:1002:27)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\n    at TLSSocket.socketOnData (node:_http_client:837:22)\n    at TLSSocket.emit (node:events:514:20)\n    at addChunk (node:internal/streams/readable:605:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)\n    at TLSSocket.Readable.push (node:internal/streams/readable:436:5)\n    at TLSWrap.onStreamRead (node:internal/stream_base_commons:194:23)\n    at Axios.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:6308:43)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at requestWithResponseLimit (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:52:10)\n    at invokeWithChallengeAuth (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:30:10)\n    at invokeAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:10:10)\n    at sendLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:101:6)\n    at executeLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:56:10)\n    at Object.requestLegacy (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/outbound-http.ts:228:13)\n    at proxyRequestToAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/legacy-request-adapter.ts:28:9)\n    at Object.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/factory.ts:179:11)",
+        "code": "ERR_BAD_REQUEST",
+        "status": 404
+        }
+        }
+        ]
+        
+    - kn

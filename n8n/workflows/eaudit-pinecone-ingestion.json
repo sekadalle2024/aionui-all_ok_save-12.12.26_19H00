@@ -1,0 +1,461 @@
+{
+  "name": "E-Audit Pinecone Ingestion Pipeline - 3 Bases",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eaudit-pinecone-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000001",
+      "name": "Webhook - Ingestion Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -680,
+        240
+      ],
+      "webhookId": "eaudit-pinecone-ingest-webhook-01"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalisation des documents à ingérer vers les 3 namespaces Pinecone (index seka-3072)\nconst items = $input.all();\nconst out = [];\n\nconst DB_TO_NAMESPACE = {\n  'manuel de formation e-audit': 'manuel_formation',\n  'manuel_formation': 'manuel_formation',\n  'logiciel e-audit': 'logiciel_eaudit',\n  'logiciel_eaudit': 'logiciel_eaudit',\n  'faq': 'faq'\n};\n\nfor (const item of items) {\n  const rawBody = item.json.body !== undefined ? item.json.body : item.json;\n  const payload = typeof rawBody === 'string' ? JSON.parse(rawBody) : (rawBody || {});\n  const docs = Array.isArray(payload.documents) ? payload.documents : [payload];\n\n  docs.forEach((doc, idx) => {\n    const rawDb = String(doc.database || doc.Database || doc.namespace || payload.database || payload.namespace || 'logiciel_eaudit').trim();\n    const namespace = DB_TO_NAMESPACE[rawDb.toLowerCase()] || 'logiciel_eaudit';\n    const title = String(doc.title || doc.titre || doc.filename || `Document ${idx + 1}`).trim();\n    const content = typeof doc.content === 'string' ? doc.content : typeof doc.text === 'string' ? doc.text : JSON.stringify(doc.content ?? doc, null, 2);\n\n    if (!content || !content.trim()) {\n      return;\n    }\n\n    out.push({\n      json: {\n        namespace,\n        database: rawDb,\n        title,\n        source: String(doc.source || payload.source || 'aionui-ingest-cli'),\n        page: doc.page ?? null,\n        software: doc.software || doc.logiciel || null,\n        metadata: typeof doc.metadata === 'object' && doc.metadata !== null ? doc.metadata : {},\n        text: content.trim()\n      }\n    });\n  });\n}\n\nif (out.length === 0) {\n  throw new Error('Aucun document valide (content/text) fourni pour ingestion Pinecone.');\n}\n\nreturn out;"
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000002",
+      "name": "Code - Normalize Ingestion Docs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ns-manuel",
+                    "leftValue": "={{ $json.namespace }}",
+                    "rightValue": "manuel_formation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "manuel_formation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ns-logiciel",
+                    "leftValue": "={{ $json.namespace }}",
+                    "rightValue": "logiciel_eaudit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "logiciel_eaudit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ns-faq",
+                    "leftValue": "={{ $json.namespace }}",
+                    "rightValue": "faq",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "faq"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000003",
+      "name": "Switch - Route Namespace",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -160,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "seka-3072",
+          "mode": "list",
+          "cachedResultName": "seka-3072"
+        },
+        "options": {
+          "pineconeNamespace": "manuel_formation"
+        }
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000004",
+      "name": "Pinecone Insert - manuel_formation",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        140,
+        40
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "BLQ0aP4VkOlLHcw4",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "seka-3072",
+          "mode": "list",
+          "cachedResultName": "seka-3072"
+        },
+        "options": {
+          "pineconeNamespace": "logiciel_eaudit"
+        }
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000005",
+      "name": "Pinecone Insert - logiciel_eaudit",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        140,
+        240
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "BLQ0aP4VkOlLHcw4",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "seka-3072",
+          "mode": "list",
+          "cachedResultName": "seka-3072"
+        },
+        "options": {
+          "pineconeNamespace": "faq"
+        }
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000006",
+      "name": "Pinecone Insert - faq",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        140,
+        440
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "BLQ0aP4VkOlLHcw4",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9b2d4e20-2001-4c33-8b22-200000000007",
+      "name": "Embeddings Gemini - Ingestion",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        140,
+        680
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZhJr5daMOZev5eep",
+          "name": "FD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "namespace",
+                "value": "={{ $json.namespace }}"
+              },
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000008",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        340,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 1200,
+        "chunkOverlap": 200
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000009",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        340,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn [{\n  json: {\n    success: true,\n    ingested_count: items.length,\n    index: 'seka-3072',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000010",
+      "name": "Code - Build Ingestion Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9b2d4e20-2001-4c33-8b22-200000000011",
+      "name": "Respond to Ingestion Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Ingestion Input": {
+      "main": [
+        [
+          {
+            "node": "Code - Normalize Ingestion Docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Normalize Ingestion Docs": {
+      "main": [
+        [
+          {
+            "node": "Switch - Route Namespace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Route Namespace": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Insert - manuel_formation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Insert - logiciel_eaudit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Insert - faq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Insert - manuel_formation": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Ingestion Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Insert - logiciel_eaudit": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Ingestion Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Insert - faq": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Ingestion Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Build Ingestion Summary": {
+      "main": [
+        [
+          {
+            "node": "Respond to Ingestion Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini - Ingestion": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Insert - manuel_formation",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Insert - logiciel_eaudit",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Insert - faq",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Insert - manuel_formation",
+            "type": "ai_document",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Insert - logiciel_eaudit",
+            "type": "ai_document",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Insert - faq",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

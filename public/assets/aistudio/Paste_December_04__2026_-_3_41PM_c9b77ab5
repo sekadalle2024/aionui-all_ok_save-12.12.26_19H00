@@ -1,0 +1,1009 @@
+- Point attention] de [Claraverse]
+    - Description
+        - Les scripts ci dessous sont situe dans le dossier public
+            - papier-travail-cross-ref-horizontale.js : en relation avec [Cross référence horizontale] pour la mise en oeuvre et les problemes resolus lors de l implementation dans le projet Claraverse. voir egalement le dossier “Doc cross ref documentaire menu” en ce qui concerne papier-travail-cross-ref-horizontale.js
+            - 
+            - papier-travail-schema-calcul.js : en relation avec [Schéma de calcul] pour la mise en oeuvre et les problemes resolus lors de l implementation dans le projet Claraverse. [Nature de test auto] permet egalement de declencher les [Schéma de calcul] dans les feuilles de test de revision des comptes
+            - 
+            - papier-travail-totalisation.js : en relation avec [Totalisation] pour la mise en oeuvre et les problemes resolus lors de l implementation dans le projet Claraverse
+            - 
+        - ces 3 script s’appliquent aux feuilles de test de revision des comptes qui respectent [Nature de test auto], voir [Réponse N8n Json]
+        - La mise en oeuvre de ces scripts a ete documente de maniere detaillee dans le dossier “Doc papier de travail javascript” à la racine du projet
+        - claraPapierTravailService.ts dans le dossier “SRC” et le sous dossier “services” joue un role important dans le traitement des feuilles de test de revision des comptes qui respectent [Nature de test auto] : il permet de detecter la nature du test et de declencher les scripts lies
+        - [Directive de [Papier de travail]]
+            - [Schéma de calcul]
+                - Dans le Json de [Response n8n endpoint], la table [Schéma de calcul] est sous la forme d’une ligne et d’une colonne, avec une entete
+                - En front end, Tu dois la remodeliser selon la table uniligne et sans entête de colonne, en respectant [Schéma de calcul] de Items de [Papier de travail]. Voir exemple de  revue_caisse.htlm dans le dossier “Doc cross references claraApiService.tsx”
+                - Position de  [Schéma de calcul] de [Directive de [Papier de travail]]
+                    - la table de calcul est positionné juste au dessus de la table principale de test ou table [Modelised_table]
+                    - Dans le front end, la table Schéma de calcul ne contient aucune entete de de colonne, voir les [Modele] dans Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                    - les variables du schéma de calcul, sont positionnés de la droite vers la gauche a partir de la colonne au dessus de la colonne “Ecart” de la table principe de test ou [Modelised_table]. Voir exemple ci-dessous Voir exemple de  revue_caisse.htlm dans le dossier “Doc cross references claraApiService.tsx”
+                - Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                    - Description de Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                        - selon le contenu de la cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n], le [Schéma de calcul] se presente selon plusieurs Modele]
+                            - 
+                        - Exception de Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                            - Si aucune des des conditions n’estvrespectee, mais que le contenu de la cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] est non vide, alors extraire le contenu de la table uniligne et unicolonne “Schéma de calcul” dans le json de la reponse
+                            - utiliser une expression reguliere pour extraire et positionner les variables du [Schéma de calcul]. Cela s’applique pour [Modelisation variable] pu tout autre valeur  non vide du contenu de la cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n
+                                
+                                
+                    - [Validation]
+                        - [Condition]
+                            - la cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Validation" ou "validation"
+                        
+                        - [Modele]
+                            
+                            
+                            |  |  |  |
+                            | --- | --- | --- |
+                            - 
+                    - [Mouvement]
+                        - [Condition]
+                            - la cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Mouvement" ou "mouvement"
+                        
+                        - [Modele]
+                            
+                            
+                            | ( A) | (B) | (C  ) | (D) = ( A+B-C) | (E  ) | (F)= (D)- (E   ) |
+                            | --- | --- | --- | --- | --- | --- |
+                            - 
+                    - [Rapprochement]
+                        - [Condition]
+                            - la cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Rapprochement" ou "rapprochement"
+                        - [Modele]
+                            
+                            
+                            | (A) | (B) | (C) = (A) - (B) |
+                            | --- | --- | --- |
+                            - 
+                    - [Separation]
+                        - [Condition]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Separation" ou "separation"
+                        
+                        - [Modele]
+                        
+                        | (A) | (B) | (C) = (A) - (B) |
+                        | --- | --- | --- |
+                    - [Estimation]
+                        - [Condition]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Estimation" ou "estimation"
+                        
+                        - [Modele]
+                        
+                        | A | B | C = A*B | D | E = C - D |
+                        | --- | --- | --- | --- | --- |
+                    - [Revue analytique]
+                        - [Condition]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Revue analytique" ou "revue analytique"
+                        
+                        - [Modele]
+                        
+                        | (A) | (B) | (C) = (A) - (B) |
+                        | --- | --- | --- |
+                    - [Modelisation variable]
+                        - Description de [Modelisation variable]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Modelisation" ou "modelisation "
+                        - Instructions de [Modelisation variable]
+                            - Dans [Response n8n endpoint], identifier la table [Schéma de calcul]
+                                - 
+                            - Utiliser les expressions reguliere pour identifier les variables du schema de calcul. Soit (X), (Y), (Z) des variables de la table schéma de calcul. Nous avons 3 types de variables recurents:
+                                - (X)
+                                - (Z) =  (X) - (Y)
+                                - (Z) = (T) +  (X) - (Y)
+                    - [Cadrage Tva]
+                        - [Condition]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Cadrage Tva" ou "cadrage tva"
+                        
+                        - [Modele]
+                            - 
+                            
+                            | (A) | (B )= (A)*18% | (C) | (D) | (E) | (F) = (B) - (Cà- (D) - (E) |
+                            | --- | --- | --- | --- | --- | --- |
+                    - [Cotisations sociales]
+                        - [Condition]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Cotisations sociales" ou "cotisations sociales"
+                        - [Modele]
+                            - 
+                        - v
+                    
+                    ---
+                    
+                    - [Vierge]
+                        - [Condition]
+                            - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Vierge" ou "vierge"
+                        - [Modele]
+                            - 
+                - n
+            - [Totalisation]
+                - Dans le Json de [Response n8n endpoint], la table [Schéma de calcul] est sous la forme d’une ligne et de plusieurs colonne avec des entête vides
+                - En front end, Tu dois la remodeliser et fusionner  selon une ligne de totalisation dans la table de test, c’est a dire la table [modelized table] qui est la table principale de test qui contient les colonnes : Ecart, Assertion. , CTR1, CTR 2, Description, Conclusion
+                - Voir exemple de  revue_caisse.htlm dans le dossier “Doc cross references claraApiService.tsx”
+                - La totalisation doit etre automatique selon les colonnes qui ont des valeurs monétaires ou numériques. une cellule Totalisation en dernière ligne doit apparaitre avant les cellule liee a la totalisation de chaque colonne monetaire ou numerique
+                - si une valeur change dans le contenu des valeurs de la table, alors les totaux sont actualisés
+            - [Cross référence horizontale]
+                - La table doit être d’une ligne et avoir le nombre de colonne que la table [modelized table] qui est la table principale  test qui contient les colonnes : Ecart, Assertion. , CTR1, CTR 2, Description, Conclusion. A cette table on retire les colonnes après a partir de la colonne Ecart. On retire également les colonnes similaire a ces colonne ne utilisant le Reg ex : No, Compte, libellé, transaction, etc.
+                - Cette table est structurer selon les variables alphabétique dans la table [Schéma de calcul] dont elle représente les cross référence vers les documents pour le dossier de travail
+                - Ces cross references sont déjà dans le Json de [Réponse N8n endpoint]
+                - Les cellules de cette table  comporter la référence pour chaque variable alphabétique dans [Schéma de calcul] en provenance du [response N8n Json]
+                - Exemple : si [Schéma de calcul] est sous cette forme “(A) (B) (C)= A-B”. Alors dans les cellules de  la table  [Cross référence horizontale] ont une cross référence Aphanumerique sous la forme de crochet : [I1], [C100], [F150] …  Les lettre alphabétique sont en lien avec le cycle comptable audité. Voir la variable [Test] dans [User_message]. La variable numérique est en lien avec le lead, la balance ou les document de test : (1) pour les lead, (10) pour les balances, les multiples de 5 ou 10 pour les autres documents m, exemples ( [C30],[K130], [J50] et …)
+                - Pour information , Toutes les [Cross référence horizontale] doivent sont du même cycle comptable le, donc avec la même lettre alphabétique
+                - Certains [nature de test] peuvent être des mouvement. Dans ce cas les [cross references horizontale] ont un e indesxation vers le même document, mais avec des déclinaisons numérique. Exemple pour plusieurs montant collecte dans le fichier des immobilisaton  : [C100.1], [C100.2], [C100.3]
+                - Extraire les cross reference de la table table 7 - Cross references horizontale dans Version Markdown de [response N8n Json], selon Version Markdown de [response N8n Json]
+                - Les modeliser selon le meme axe verticale en lien avec les variables dans [Schéma de calcul] de [Directive de [Papier de travail]]
+            - JJ
+        
+        - [Réponse N8n Json]
+            - Description
+                - La réponse obtenue de l' endpoint n8n dédié aux feuilles de test du CAC pour la révision des comptes
+                - Par simplification, nous utilisons la Version Json de [response N8n Json] pour les explications des [Directives de [Papier de travail] par simplification. En réalité, le webhook response retourne la Version Markdown de [response N8n Json]
+            - Version Json de [response N8n Json]
+                - 
+                
+                {
+                "Etape mission - Feuille couverture": [
+                {
+                "table 0 - Signature worksheet": [
+                {
+                "Client": "FILTRACI",
+                "Exercice": "2023",
+                "Date": "15/03/2026",
+                "Référence": "Test-Caisse-001",
+                "Preparer": "KMP",
+                "Reviewer": "JFK"
+                }
+                ]
+                },
+                {
+                "table 1": [
+                {
+                "Etape de mission": "Feuille de couverture (Test d'audit)",
+                "Norme": "Norme 14.2 — Analyses et constats potentiels de la mission",
+                "Méthode": "Méthode de la conclusion par la date d'inventaire",
+                "Reference": "Test-Caisse-001",
+                "Nature de test": "Rapprochement"
+                }
+                ]
+                },
+                {
+                "table 2": [
+                {
+                "OBJECTIFS": "S'assurer de la réalité physique des fonds en caisse et de la conformité du solde comptable par le rapprochement entre les existants physiques inventoriés et le solde théorique du brouillard de caisse."
+                }
+                ]
+                },
+                {
+                "table 3": [
+                {
+                "no": "1",
+                "travaux a effectuer": "Sélectionner un échantillon représentatif de PV d'inventaire de caisse sur la période auditée."
+                },
+                {
+                "no": "2",
+                "travaux a effectuer": "Rapprocher le montant du 'Solde Physique' avec le 'Solde Théorique' issu du logiciel de caisse."
+                },
+                {
+                "no": "3",
+                "travaux a effectuer": "Recalculer l'écart (Physique − Théorique) et vérifier les justifications."
+                },
+                {
+                "no": "4",
+                "travaux a effectuer": "Vérifier la présence des signatures conjointes sur le PV d'inventaire."
+                },
+                {
+                "no": "5",
+                "travaux a effectuer": "S'assurer du caractère inopiné des inventaires."
+                }
+                ]
+                },
+                {
+                "table 4b - Schema de calcul": [
+                {
+                "Schéma de calcul": "(A) (B) (C) = (A) - (B)"
+                }
+                ]
+                },
+                {
+                "table 5": [
+                {
+                "N°": "1",
+                "Date inventaire": "31/01/2023",
+                "Réf. PV": "PV-C-23-001",
+                "Caissier": "KOFFI Alain",
+                "Solde Théorique (FCFA)": "500000",
+                "Solde Physique (FCFA)": "500000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "2",
+                "Date inventaire": "15/02/2023",
+                "Réf. PV": "PV-C-23-002",
+                "Caissier": "DIOP Moussa",
+                "Solde Théorique (FCFA)": "250000",
+                "Solde Physique (FCFA)": "248000",
+                "Ecart": "2000",
+                "Justification écart": "Billet abîmé rejeté par la banque",
+                "Sig. conformes": "O",
+                "Assertion": "Évaluation",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Écart mineur documenté par PV de destruction.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "3",
+                "Date inventaire": "28/02/2023",
+                "Réf. PV": "PV-C-23-003",
+                "Caissier": "TRAORE Seydou",
+                "Solde Théorique (FCFA)": "1000000",
+                "Solde Physique (FCFA)": "1000000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "4",
+                "Date inventaire": "10/03/2023",
+                "Réf. PV": "PV-C-23-004",
+                "Caissier": "KOFFI Alain",
+                "Solde Théorique (FCFA)": "450000",
+                "Solde Physique (FCFA)": "450000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "N",
+                "Assertion": "Existence",
+                "CTR 1": "-",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "PV non signé par le contrôleur financier.",
+                "Conclusion": "Faiblesse CI"
+                },
+                {
+                "N°": "5",
+                "Date inventaire": "31/03/2023",
+                "Réf. PV": "PV-C-23-005",
+                "Caissier": "BAMBA Fatou",
+                "Solde Théorique (FCFA)": "750000",
+                "Solde Physique (FCFA)": "750000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "6",
+                "Date inventaire": "14/04/2023",
+                "Réf. PV": "PV-C-23-006",
+                "Caissier": "DIOP Moussa",
+                "Solde Théorique (FCFA)": "300000",
+                "Solde Physique (FCFA)": "300000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "7",
+                "Date inventaire": "30/04/2023",
+                "Réf. PV": "PV-C-23-007",
+                "Caissier": "TRAORE Seydou",
+                "Solde Théorique (FCFA)": "1200000",
+                "Solde Physique (FCFA)": "1200000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "8",
+                "Date inventaire": "12/05/2023",
+                "Réf. PV": "PV-C-23-008",
+                "Caissier": "KOFFI Alain",
+                "Solde Théorique (FCFA)": "550000",
+                "Solde Physique (FCFA)": "550000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "9",
+                "Date inventaire": "31/05/2023",
+                "Réf. PV": "PV-C-23-009",
+                "Caissier": "BAMBA Fatou",
+                "Solde Théorique (FCFA)": "800000",
+                "Solde Physique (FCFA)": "650000",
+                "Ecart": "150000",
+                "Justification écart": "Avance sur salaire DG non comptabilisée",
+                "Sig. conformes": "O",
+                "Assertion": "Existence / Évaluation",
+                "CTR 1": "+",
+                "CTR 2": "-",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Bon de caisse volant. Risque de fraude (ISA 240).",
+                "Conclusion": "Anomalie à ajuster"
+                },
+                {
+                "N°": "10",
+                "Date inventaire": "15/06/2023",
+                "Réf. PV": "PV-C-23-010",
+                "Caissier": "DIOP Moussa",
+                "Solde Théorique (FCFA)": "200000",
+                "Solde Physique (FCFA)": "200000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "11",
+                "Date inventaire": "30/06/2023",
+                "Réf. PV": "PV-C-23-011",
+                "Caissier": "TRAORE Seydou",
+                "Solde Théorique (FCFA)": "1500000",
+                "Solde Physique (FCFA)": "1500000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "12",
+                "Date inventaire": "18/07/2023",
+                "Réf. PV": "PV-C-23-012",
+                "Caissier": "KOFFI Alain",
+                "Solde Théorique (FCFA)": "400000",
+                "Solde Physique (FCFA)": "400000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "13",
+                "Date inventaire": "31/07/2023",
+                "Réf. PV": "PV-C-23-013",
+                "Caissier": "BAMBA Fatou",
+                "Solde Théorique (FCFA)": "900000",
+                "Solde Physique (FCFA)": "900000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "14",
+                "Date inventaire": "14/08/2023",
+                "Réf. PV": "PV-C-23-014",
+                "Caissier": "DIOP Moussa",
+                "Solde Théorique (FCFA)": "280000",
+                "Solde Physique (FCFA)": "280000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "15",
+                "Date inventaire": "31/08/2023",
+                "Réf. PV": "PV-C-23-015",
+                "Caissier": "TRAORE Seydou",
+                "Solde Théorique (FCFA)": "1100000",
+                "Solde Physique (FCFA)": "1100000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "N",
+                "Assertion": "Existence",
+                "CTR 1": "-",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Signature du caissier manquante sur le PV.",
+                "Conclusion": "Faiblesse CI"
+                },
+                {
+                "N°": "16",
+                "Date inventaire": "15/09/2023",
+                "Réf. PV": "PV-C-23-016",
+                "Caissier": "KOFFI Alain",
+                "Solde Théorique (FCFA)": "600000",
+                "Solde Physique (FCFA)": "600000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "17",
+                "Date inventaire": "30/09/2023",
+                "Réf. PV": "PV-C-23-017",
+                "Caissier": "BAMBA Fatou",
+                "Solde Théorique (FCFA)": "850000",
+                "Solde Physique (FCFA)": "850000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "18",
+                "Date inventaire": "12/10/2023",
+                "Réf. PV": "PV-C-23-018",
+                "Caissier": "DIOP Moussa",
+                "Solde Théorique (FCFA)": "320000",
+                "Solde Physique (FCFA)": "325000",
+                "Ecart": "-5000",
+                "Justification écart": "Excédent de versement client (non réclamé)",
+                "Sig. conformes": "O",
+                "Assertion": "Exhaustivité",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Excédent mineur, comptabilisé en profit divers (77).",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "19",
+                "Date inventaire": "31/10/2023",
+                "Réf. PV": "PV-C-23-019",
+                "Caissier": "TRAORE Seydou",
+                "Solde Théorique (FCFA)": "1300000",
+                "Solde Physique (FCFA)": "1300000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A02]",
+                "Description": "Rapprochement sans écart, solde conforme au GL.",
+                "Conclusion": "Satisfaisant"
+                },
+                {
+                "N°": "20",
+                "Date inventaire": "31/12/2023",
+                "Réf. PV": "PV-C-23-020",
+                "Caissier": "KOFFI Alain",
+                "Solde Théorique (FCFA)": "500000",
+                "Solde Physique (FCFA)": "500000",
+                "Ecart": "0",
+                "Justification écart": "N/A",
+                "Sig. conformes": "O",
+                "Assertion": "Existence / Cut-off",
+                "CTR 1": "+",
+                "CTR 2": "+",
+                "CTR 3": "+",
+                "X-Ref": "[A01]",
+                "Description": "Inventaire de clôture (ISA 501) assisté par l'auditeur.",
+                "Conclusion": "Satisfaisant"
+                }
+                ]
+                },
+                {
+                "table 6 - Totalisation": [
+                {
+                "N°": "Total",
+                "Date inventaire": "",
+                "Réf. PV": "",
+                "Caissier": "",
+                "Solde Théorique (FCFA)": "13750000",
+                "Solde Physique (FCFA)": "13603000",
+                "Ecart": "147000",
+                "Justification écart": "",
+                "Sig. conformes": "",
+                "Assertion": "",
+                "CTR 1": "",
+                "CTR 2": "",
+                "CTR 3": "",
+                "X-Ref": "",
+                "Description": "",
+                "Conclusion": ""
+                }
+                ]
+                },
+                {
+                "table 7 - Cross references horizontale": [
+                {
+                "N°": "",
+                "Date inventaire": "",
+                "Réf. PV": "",
+                "Caissier": "",
+                "Solde Théorique (FCFA)": "[A01]",
+                "Solde Physique (FCFA)": "[A02]",
+                "Ecart": "[A03]",
+                "Justification écart": "",
+                "Sig. conformes": "",
+                "Assertion": "",
+                "CTR 1": "",
+                "CTR 2": "",
+                "CTR 3": "",
+                "X-Ref": "",
+                "Description": "",
+                "Conclusion": ""
+                }
+                ]
+                },
+                {
+                "table 8 - Cross references documentaire": [
+                {
+                "no": "1",
+                "Cross references": "[A01]",
+                "Document": "Lead Sheet Trésorerie — Compte 571 (Grand-Livre)",
+                "Client": "FILTRACI",
+                "Exercice": "2023"
+                },
+                {
+                "no": "2",
+                "Cross references": "[A02]",
+                "Document": "Procès-verbaux d'inventaire de caisse (dossier physique)",
+                "Client": "FILTRACI",
+                "Exercice": "2023"
+                },
+                {
+                "no": "3",
+                "Cross references": "[A03]",
+                "Document": "Balance Générale au 31/12/2023 — Compte 571",
+                "Client": "FILTRACI",
+                "Exercice": "2023"
+                }
+                ]
+                },
+                {
+                "table 9 - Legendes": [
+                {
+                "Légende": "Contrôle positif (sans anomalie)",
+                "Symboles": "+"
+                },
+                {
+                "Légende": "Contrôle négatif (anomalie relevée)",
+                "Symboles": "-"
+                },
+                {
+                "Légende": "Non applicable",
+                "Symboles": "x / N/A"
+                }
+                ]
+                },
+                {
+                "table 10 - Revue manager": [
+                {
+                "no": "1",
+                "Superviseur": "",
+                "Preparer": ""
+                },
+                {
+                "no": "2",
+                "Superviseur": "",
+                "Preparer": ""
+                },
+                {
+                "no": "3",
+                "Superviseur": "",
+                "Preparer": ""
+                }
+                ]
+                }
+                ]
+                }
+                
+            - Version Markdown de [response N8n Json]
+                - 
+                
+                [
+                {
+                "output": "| Client | Exercice | Date | Référence | Preparer | Reviewer |\n| --- | --- | --- | --- | --- | --- |\n| Entreprise Exemple | 2024 | 01/10/2024 | AA040 | Auditeur Senior | Directeur Audit Interne |\n\n| Etape de mission | Norme | Méthode | Reference | Nature de test |\n| --- | --- | --- | --- | --- |\n| Feuille de couverture | Norme 14.2 Analyses et constats potentiels de la mission | Méthode des contrôles audit par les tâches clés | AA040 | Rapprochement |\n\n| OBJECTIFS |\n| --- |\n| 1. Obtenir les relevés bancaires de la période post-clôture (Janvier à Mars N+1). Identifier les décaissements (Chèques-Virements) effectués aux fournisseurs sur les relevés. Remonter aux factures réglées dans la comptabilité. |\n| 2. Effectuer les tests de rapprochement entre les soldes, pointer les suspens avec pièces justificatives, vérifier apurement et validations hiérarchiques. |\n| 3. Conclure sur la validité, l'exhaustivité, la correcte comptabilisation, l'évaluation et la séparation des exercices au 31/12/N. |\n\n| no | travaux a effectuer |\n| --- | --- |\n| 1 | Obtenir les relevés bancaires et remonter les décaissements aux factures et talons chèques. |\n| 2 | Rapprocher soldes entreprise/banque, tester suspens (pièces, apurement, antériorité, arithmétique). |\n| 3 | Vérifier signatures et validations par la hiérarchie (Chef comptable/RAF/DAF). |\n| 4 | Contrôler absence de suspens non apurés et explications sur anciens. |\n| 5 | Conclure sur les assertions d'audit. |\n\n| Schéma de calcul |\n| --- |\n| (A) SOLDE RAPPROCHE - (B) BANQUE RAPPROCHE = Ecart |\n\n| No | Compte | INTITULE | SOLDE ENTREPRISE (*) | SUSPENS DEBIT | SUSPENS CREDIT | SOLDE RAPPROCHE | SOLDE BANQUE (**) | BANQUE RAPPROCHE | Ecart | Assertion | CTR 1 | CTR 2 | CTR 3 | X-Ref | Description | Conclusion |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 512001 | Banque Alpha FCFA | 1 000 000 | 0 | 0 | 950 000 | 950 000 | 950 000 | 0 |  |  |  |  |  |  |  |\n| 2 | 512002 | Banque Beta FCFA | 2 500 000 | 10 000 | 0 | 2 380 000 | 2 380 000 | 2 390 000 | -10 000 |  |  |  |  |  |  |  |\n| 3 | 512001 | Banque Alpha FCFA | 750 000 | 0 | 0 | 725 000 | 725 000 | 725 000 | 0 |  |  |  |  |  |  |  |\n| 4 | 512003 | Banque Gamma FCFA | 3 200 000 | 30 000 | 10 000 | 3 000 000 | 3 000 000 | 2 960 000 | 40 000 |  |  |  |  |  |  |  |\n| 5 | 512002 | Banque Beta FCFA | 1 100 000 | 0 | 0 | 1 100 000 | 1 100 000 | 1 100 000 | 0 |  |  |  |  |  |  |  |\n| 6 | 512001 | Banque Alpha FCFA | 800 000 | 0 | 5 000 | 780 000 | 780 000 | 775 000 | 5 000 |  |  |  |  |  |  |  |\n| 7 | 512003 | Banque Gamma FCFA | 1 500 000 | 0 | 0 | 1 450 000 | 1 450 000 | 1 450 000 | 0 |  |  |  |  |  |  |  |\n| 8 | 512002 | Banque Beta FCFA | 2 000 000 | 20 000 | 0 | 1 900 000 | 1 900 000 | 1 880 000 | 20 000 |  |  |  |  |  |  |  |\n| 9 | 512001 | Banque Alpha FCFA | 600 000 | 0 | 0 | 590 000 | 590 000 | 590 000 | 0 |  |  |  |  |  |  |  |\n| 10 | 512003 | Banque Gamma FCFA | 4 000 000 | 25 000 | 0 | 3 750 000 | 3 750 000 | 3 725 000 | 25 000 |  |  |  |  |  |  |  |\n\n| No | Compte | INTITULE | SOLDE ENTREPRISE (*) | SUSPENS DEBIT | SUSPENS CREDIT | SOLDE RAPPROCHE | SOLDE BANQUE (**) | BANQUE RAPPROCHE | Ecart | Assertion | CTR 1 | CTR 2 | CTR 3 | X-Ref | Description | Conclusion |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| Total |  |  | 17 450 000 | 85 000 | 15 000 | 16 575 000 | 16 575 000 | 16 475 000 | 100 000 |  |  |  |  |  |  |  |\n\n| No | Compte | INTITULE | SOLDE ENTREPRISE (*) | SUSPENS DEBIT | SUSPENS CREDIT | SOLDE RAPPROCHE | SOLDE BANQUE (**) | BANQUE RAPPROCHE | Ecart | Assertion | CTR 1 | CTR 2 | CTR 3 | X-Ref | Description | Conclusion |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n|  |  |  |  |  |  | [A01] |  | [A02] | [A03] |  |  |  |  |  |  |  |\n\n| no | Cross references | Document |\n| --- | --- | --- |\n| 1 | [A01] | Balance Générale - Comptes Trésorerie |\n| 2 | [A02] | Relevés Bancaires et Rapprochements |\n| 3 | [A03] | Grand Livre Comptes 51/52 - Suspens |\n\n| Légende | Symboles |\n| --- | --- |\n| Contrôle positif | + |\n| Contrôle négatif | - |\n| Non applicable | N/A |\n\n| no | Superviseur | Preparer |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n| 3 |  |  |\n| 4 |  |  |",
+                "status": "success",
+                "tables_found": 11,
+                "timestamp": "2026-04-17T20:12:55.098Z"
+                }
+                ]
+                
+            - 
+        - [Totalisation]
+            - Description
+                - [Schéma de calcul] est activité et defini selon la valeur de la cle valeur "Nature de test"  avec l une des valeurs ci dessous
+                    - Validation
+                    - Mouvement
+                    - Rapprochement
+                    - Separation
+                    - Estimation
+                    - Revue analytique
+                - Une totalisation automatique est effectuee en dessous des colonnes pour lesquelles des lettre ont été attribuees dans [Schéma de calcul] selon la rubrique "Nature de test"
+            - position
+                - Une totalisation dans un tableau en dessous de chaque colonne pour laquelle une Lettre alphabrtique ( A, B, D, K …) a ete attribuee
+                - tableau en dessous de la feuille principale de test
+            - exemple
+                - 
+                
+                |  |  |  | (A) |  | ( B) | ( C  ) |  | (D) | ( E) = ( B)*(C )*(D) | H = (A) - (E) |  |  |  |  |
+                | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+                |  | Description de la |  | Montant |  | Montant estimé |  |  |  |  | Ecart | Contrôles |  |  | Conclusion |
+                | No | sous-population |  | comptabilisé (*) |  | Qte  (**) | Pu (***) |  | Remise (***) | Montant théorique |  | 1 | 2 | 3 |  |
+                | 1 | Vente de Kit dans UEMOA |  | 921.349.701 |  | 3.000 |  |  |  |  | 921.349.701 |  |  |  |  |
+                | 2 | Remise sur Vente de Kit dans UE |  | 149.560.849 |  | 6.750 |  |  |  |  | 149.560.849 |  |  |  |  |
+                | 3 | Vente de services sim non actives |  | 122.882.931 |  | 800 |  |  |  |  | 122.882.931 |  |  |  |  |
+                |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+                |  | Total : |  | 1.193.793.481 |  | 10.550 |  |  |  |  | 1.193.793.481 |  |  |  |  |
+                |  |  |  | [ A01] |  | [ A1000] | [ A2000] |  | [ A3000] |  |  |  |  |  |  |
+            - instructions de [Totalisation]
+            - Visibilite
+                - Existe dans le front end, mais invisible par defaut
+                - visibilite active avec l action “Totalisation” de la section [Papier de travail] du menu contextuel lie a menu.js
+                - 
+        
+        - [Nature de test auto]
+            - 
+            - 
+                - Description de [Nature de test auto]
+                    - [Nature de test auto] a pour objectif de definir la nature du test d’audit et revision selon les grandes categories ci-dessous
+                        - [Validation]
+                        - [Mouvement]
+                        - [Rapprochement]
+                        - [Separation]
+                        - [Estimation]
+                        - [Revue analytique]
+                - Condition de [Nature de test auto]
+                    - [Validation]
+                        - 
+                            - Description
+                        - s’applique aux 3 dernieres colonnes avant la colonne Ecart
+                        - Le calcul s’applique à la table active et la colonne Ecart
+                        - A,B, C, D sont des variables numérique de type monétaire dans l ordre des colonne de gauche a droite
+                        - C = A+B
+                        - Ecart = C-D
+                    - [Mouvement]
+                        - 
+                            - Description
+                        - s’applique aux 5 dernieres colonnes avant la colonne Ecart
+                        - Le calcul s’applique à la table active et la colonne Ecart
+                        - A,B, C, D, E sont des variables numérique de type monétaire
+                        - D= (A+B-C)
+                        - Ecart = D-E
+                        - 
+                    - [Rapprochement]
+                        - 
+                            - Description
+                        - s’applique aux 3 dernieres colonnes avant la colonne Ecart
+                        - Le calcul s’applique à la table active et la colonne Ecart
+                        - A,B, C sont des variables numérique de type monétaire
+                        - C = (A-B)
+                        - Ecart = C
+                        - 
+                    - [Separation]
+                        - Description
+                        - s’applique aux 3 dernieres colonnes avant la colonne Écart de [Table de test]
+                        - Le calcul s’applique à la table active et la colonne Ecart
+                        - A,B, C sont des variables numérique de type dates pour calculer l ecart de jour entre les periodes annuel ( exe : 2026) ou les dates ( 23/12/2024)
+                        - C = A-B
+                        - Ecart = C
+                    - [Estimation]
+                        - 
+                            - Description
+                        - s’applique aux 4 dernieres colonnes avant la colonne Ecart de [Table de test]
+                        - Le calcul s’applique à la table active et la colonne Ecart
+                        - A,B, C, D, sont des variables numérique de type monétaire et des taux. B etant un taux
+                        - C = (A*B)
+                        - Ecart = C-D
+                    - [Revue analytique]
+                        - Description
+                        - s’applique aux 3 dernieres colonnes avant la colonne Ecart
+                        - Le calcul s’applique à la table active et la colonne Ecart
+                        - A,B, C sont des variables numérique de type monétaire
+                        - C = (A-B)
+                        - Ecart = C
+                - Instructions de [Nature de test auto]
+                    - Tu dois integrer la nature du test dans la premiere table, la "table 1" en dernière position
+                    - Tu dois identifier la nature de test selon les objectifs du test, table 2. et les entetes des colonnes de la feuille de test; c’est a dire table 5 dans le json de reponse de [Tache]
+                    - Exemple de [Nature de test auto]
+                        - {
+                        "table 1": {
+                        "Etape de mission": "Feuille de couverture (Test d'audit)",
+                        "Norme": "Norme 14.2 Analyses et constats potentiels de la mission",
+                        "Méthode": "Méthode de la conclusion par la date d'inventaire",
+                        "Reference": "Test-Caisse-001",
+                        
+                        "Nature de test": "Rapprochement",
+                        }
+                        }
+                        
+        - [Cross référence horizontale]
+            - Description
+                - Une ligne Cross references horizontale en dessous de la ligne [Totalisation]
+            - position
+                - Toujours une seuleligne  en dessous de la ligne [Totalisation]
+                - 
+            - exemple
+                - 
+                
+                |  |  |  | (A) |  | ( B) | ( C  ) |  | (D) | ( E) = ( B)*(C )*(D) | H = (A) - (E) |  |  |  |  |
+                | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+                |  | Description de la |  | Montant |  | Montant estimé |  |  |  |  | Ecart | Contrôles |  |  | Conclusion |
+                | No | sous-population |  | comptabilisé (*) |  | Qte  (**) | Pu (***) |  | Remise (***) | Montant théorique |  | 1 | 2 | 3 |  |
+                | 1 | Vente de Kit dans UEMOA |  | 921.349.701 |  | 3.000 |  |  |  |  | 921.349.701 |  |  |  |  |
+                | 2 | Remise sur Vente de Kit dans UE |  | 149.560.849 |  | 6.750 |  |  |  |  | 149.560.849 |  |  |  |  |
+                | 3 | Vente de services sim non actives |  | 122.882.931 |  | 800 |  |  |  |  | 122.882.931 |  |  |  |  |
+                |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+                |  | Total : |  | 1.193.793.481 |  | 10.550 |  |  |  |  | 1.193.793.481 |  |  |  |  |
+                |  |  |  | [ A01] |  | [ A1000] | [ A2000] |  | [ A3000] |  |  |  |  |  |  |
+                
+                ---
+                
+                ---
+                
+            - [Cross référence horizontale] utilise la meme structure de table que [Schéma de calcul]
+                - Sans entete de colonne
+                - Le meme nombre de cellule que pour l action [Schéma de calcul]
+                - Le contenu des cellules changent par contre.
+                - Les colonnes dans [Schema] de calcul sont juste indexe sur des documents physique a indexe dans le dossier de travail. Raison de la similitude de l architecture des [Cross référence horizontale] avec [Schéma de calcul]
+                - La reference de la section est constitué de la premiere lettre ou les deux premieres lettres de la cellule de la colonne “Reference” ou la ligne “Reference”. Voir capture ecran
+                - Selon le nombre de cellule, appliquer une numerotation chronologique de 10 en 10 , exemple pour lav section “AA” :
+                    - [AA1]
+                    - [AA20]
+                    - [AA30]
+                    - [AA40]
+                    - etc
+            - Voir dans le dossier “Doc papier de travail javascript” pour la documentation de l’implementation, pour les fonctionnalites similaires de la section papier de travail
+                - ARCHITECTURE_FINALE_24_AVRIL_2026.md
+                - CROSS_REFERENCE_HORIZONTALE.md
+                - etc
+            - BB
+        
+        - [Schéma de calcul]
+            - [Description] de [Schéma de calcul]
+                - [Schéma de calcul] est deja implemente, voir papier-travail-schema-calcul.js dans le dossier public, et le dossier “Doc cross ref documentaire menu” pour l’architecture aussi de ce script
+                - Le script est integre dans index.htlm
+            - Declencheur de [Schéma de calcul]
+                - selon le contenu de la cle valeur "Nature de test" dans la table 2 dans la div
+            - [Algorithme] de [Schéma de calcul]
+                - Nous avons mis en oeuvre [Tache]. Voir dans le dossier “Doc papier de travail javascript” pour la documentation de l’implementation
+                - [Schéma de calcul]
+                    - Tu dois modeliser  la table sous forme uniligne et sans entête de colonne, en respectant Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]] . Voir exemple de  revue_caisse.htlm dans le dossier “Doc cross references claraApiService.tsx”
+                    - Position de  [Schéma de calcul] de [Directive de [Papier de travail]]
+                        
+                        ---
+                        
+                        - la table de calcul est positionné juste au dessus de la table principale de test ou table [Modelised_table]
+                        - c est une table a plusieurs colonne, sans entete de colonne; avec une seule ligne. On pourrait utiliser du javascript ou du css pour masquer les entetes de colonne
+                        - Dans le front end, la table Schéma de calcul ne contient aucune entete de de colonne, voir les [Modele] dans Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                        - les variables du schéma de calcul, sont positionnés de la droite vers la gauche a partir de la colonne au dessus de la colonne “Ecart” de la table principe de test ou [Modelised_table]. Voir exemple ci-dessous Voir exemple de  revue_caisse.htlm dans le dossier “Doc cross references claraApiService.tsx”
+                    - Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                        - Description de Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                            - selon le contenu de la cle valeur "Nature de test" dans la table 2 dans la div.  le [Schéma de calcul] se presente selon plusieurs Modele]
+                                - table 2 a la structure suivante en generale
+                                    - "table 2": [
+                                    {
+                                    "Etape de mission": "Feuille de couverture (Test d'audit)",
+                                    "Norme": "Norme 14.2 — Analyses et constats potentiels de la mission",
+                                    "Méthode": "Méthode de la conclusion par la date d'inventaire",
+                                    "Reference": "Test-Caisse-001",
+                                    "Nature de test": "Rapprochement"
+                                    }
+                            - Exception de Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                                - Si aucune des des conditions n’est respectee, mais que le contenu de la cle valeur "Nature de test" dans  la table 2 de la div est non vide, alors appliquer Algorithme de [Schéma de calcul] de [Directive de [Papier de travail]]
+                        - [Validation]
+                            - [Condition]
+                                - la cle valeur "Nature de test" dans la dans la table 2 dans la div contient "Validation" ou "validation"
+                            
+                            - [Modele]
+                                
+                                
+                                |  |  |  |
+                                | --- | --- | --- |
+                                - 
+                        - [Mouvement]
+                            - [Condition]
+                                - la cle valeur "Nature de test" dans la table 2 dans la div, contient "Mouvement" ou "mouvement"
+                            
+                            - [Modele]
+                                
+                                
+                                | ( A) | (B) | (C  ) | (D) = ( A+B-C) | (E  ) | (F)= (D)- (E   ) |
+                                | --- | --- | --- | --- | --- | --- |
+                                - 
+                        - [Rapprochement]
+                            - [Condition]
+                                - la cle valeur "Nature de test" dans la table 2 dans la div contient "Rapprochement" ou "rapprochement"
+                            - [Modele]
+                                
+                                
+                                | (A) | (B) | (C) = (A) - (B) |
+                                | --- | --- | --- |
+                                - 
+                        - [Separation]
+                            - [Condition]
+                                - a cle valeur "Nature de test" dans la table 2 dans la div  contient "Separation" ou "separation"
+                            
+                            - [Modele]
+                            
+                            | (A) | (B) | (C) = (A) - (B) |
+                            | --- | --- | --- |
+                        - [Estimation]
+                            - [Condition]
+                                - a cle valeur "Nature de test" dans la table 2 dans la div contient "Estimation" ou "estimation"
+                            
+                            - [Modele]
+                            
+                            | A | B | C = A*B | D | E = C - D |
+                            | --- | --- | --- | --- | --- |
+                        - [Revue analytique]
+                            - [Condition]
+                                - a cle valeur "Nature de test" dans la table 2 dans la div, contient "Revue analytique" ou "revue analytique"
+                            
+                            - [Modele]
+                            
+                            | (A) | (B) | (C) = (A) - (B) |
+                            | --- | --- | --- |
+                        - [Modelisation variable]
+                            - Description de [Modelisation variable]
+                                - a cle valeur "Nature de test" dans la table 2 dans la div  contient "Modelisation" ou "modelisation "
+                            - Instructions de [Modelisation variable]
+                                - Dans [Response n8n endpoint], identifier la table [Schéma de calcul]
+                                    - 
+                                - Utiliser les expressions reguliere pour identifier les variables du schema de calcul. Soit (X), (Y), (Z) des variables de la table schéma de calcul. Nous avons 3 types de variables recurents:
+                                    - (X)
+                                    - (Z) =  (X) - (Y)
+                                    - (Z) = (T) +  (X) - (Y)
+                        - [Cadrage Tva]
+                            - [Condition]
+                                - a cle valeur "Nature de test" dans la table 2 dans la div  contient "Cadrage Tva" ou "cadrage tva"
+                            
+                            - [Modele]
+                                - 
+                                
+                                | (A) | (B )= (A)*18% | (C) | (D) | (E) | (F) = (B) - (Cà- (D) - (E) |
+                                | --- | --- | --- | --- | --- | --- |
+                        - [Cotisations sociales]
+                            - [Condition]
+                                - a cle valeur "Nature de test" dans la table 2 dans la div  contient "Cotisations sociales" ou "cotisations sociales"
+                            - [Modele]
+                                - 
+                            - v
+                        
+                        ---
+                        
+                        - [Vierge]
+                            - [Condition]
+                                - a cle valeur "Nature de test" dans la table 1 de exemple de [Réponse endpoint n8n] contient "Vierge" ou "vierge"
+                            - [Modele]
+                                - 
+                    - n
+                - [Problme detecte]
+                    - L entete est mal rendu en front end pour les table suppose avoir la ligne “nature de test”.
+                    - Donc a la place de la ligne, nous avons la colonne. Ajoute en plus ce cas de figure. une colonne "Nature de test" avec la valeur de sa cellule comme declencheur du schema de test
+            - [Update] de [Schéma de calcul]
+                - les dernieres mises a jour de [Schéma de calcul]
+- [Objectif] de [Claraverse]]
+    - Faire une intégration du composant [nom_composant] dans le projet “Claraverse]” situé dans le disque dur “(H:)” de mon ordinateur desktop, dans le projet “Aionui_client” de mon ordinateur desktop dans le disque dur “(G:)” , en modifiant les composants qui jouent le même rôle en ce moment, soit moins bien désigné, soit non exhaustif par rapport a la version [Claraverse] qui est le projet principale
+    - Nous avons décidé de passer du projet Claraverse] au projet Aionui_client, en intégrant les script, fonction ou composant encore indispensables dans la nouvelle code base
+- [Composant]
+    - Description
+        - Le composant [nom_composant] est situé dans la code base du projet open source Github “Claraverse]”
+        - Notre objectif dans cette premiere tâche est de créer un dossier spécifique a [Composant] dans le projet “Claraverse situé dans le disque dur “(H:)” de mon ordinateur desktop, ensuite  dupliquer la copie dans le projet “Aionui_client” de mon ordinateur desktop dans le disque dur “(G:)” de mon ordinateur desktop
+        - Nous sommes en ce moment dans  la code base du projet Claraverse]
+        - Tu dois créer la copie du dossier “ “Doc Migration - Composant [nom_composant]” du projet Claraverse] vers le projet “Aionui_client” après avoir finalisé les 5 instructions de  Instruction de [Composant]
+    - [nom_composant]
+        - [nom_composant] = claraPapierTravailService.ts
+    - Composant accessoires de [Composant]
+        - Les composant accessoires peuvent être copier dans “Doc Migration - Composant [nom_composant]” pour les script de “Py_backend” et “Public” qui sont des fonctions dans des script absolument indispensables à son fonctionnement ou qui n existe pas dans “Aionui_client”
+        - claraChatService.ts semble un  composant accessoires pour le traitement des documents en json
+    - Dossier de résolution problème [Composant]
+        - Description
+            - Certaines composant ont fait l’objet de résolution de problème ou de mise en place dans le projet Claraverse]
+            - Si c’est le cas, alors le nom du dossier est à la racine du projet et dans [nom_dossier_resolution] si non vide
+        - Contenu
+            - Voir le dossier “Doc papier de travail javascript” a la racine du projet
+            - voir egalement le dossier “Doc cross ref documentaire menu a la racine du projet
+    - Instruction de [Composant]
+        - 1.Dans le projet Claraverse créer un Dossier “Doc Migration - Composant [nom_composant]”. Exemple : “Doc Migration - Composant menu.js” avec [nom_composant] = menu.js
+        - 2.Crée une copie de [Composant] et des top 3 des script ou composant lies dans son fonctionnement
+        - 3.Elabore un fichier “Memo_archirecture_composant_[nom_composant], Dans lequel tu vas expliquer de manière détaillée et exhaustive, comment le composant fonctionne dans son environnement source du projet Claraverse , son interaction avec les script ou composants, les erreurs a éviter lors de son intégration, dans l'objectif que tu intègres [Composant] plus tard sur mes instructions dans les composants du projet “Aionui_client”
+        - 4.Le langage du composant et la librairie de composant éventuelle utilise pour élaborer le composant
+        - 5.Les informations critiques a prendre en compte dans Dossier de résolution problème [Composant] si un tel dossier a été élaboré pour le composant
+- [Tâche][Collection dans Claraverse]
+    - Mettre en oeuvre [Point attention] de Claraverse]en tenant compte de [Composant], Point attention] de Claraverse]
+- [Tâche][integration dans projet “Aionui_client”]
+    - [Probleme]
+        - Nous souhaitons integrer dans le projet actuel “Aionui_client”, les script lies aux fichiers suivants
+            
+            
+            - papier-travail-cross-ref-horizontale.js
+            - papier-travail-schema-calcul.js
+            - papier-travail-totalisation.js
+            - claraPapierTravailService.ts
+            - 
+    - NOUs avons donc  executer [Tâche][Collection dans Claraverse] dans le projet claraverse pour obtenir le dossier des composant
+    - le dossier a ete  copie dans le projet actuel “Aionui_client”  dans le dossier “ Doc Migration - Composant claraPapierTravailService.ts“
+    - 
+    - resoudre [Probleme] en tenant compte de dossier “ Doc Migration - Composant claraPapierTravailService.ts“ situe a la racine du projet
+- ijihManuel
+
+---
+
+- ni

@@ -1,0 +1,1198 @@
+- [EchantillonnageAutoTrigger]
+    - le  *Case 50: Data analyst (Échantillonnage Audit - Toutes méthodes)* suit  la logique ci-dessous
+        - Logique de *Data analyst*
+            - [Endpoint]
+                
+                ```markdown
+                # 📊 Documentation Complète - Échantillonnage Audit
+                
+                **Serveur Backend:** `http://localhost:5000`  
+                **Préfixe API:** `/echantillonnage`
+                
+                ---
+                
+                ## 🎯 ENDPOINTS DISPONIBLES
+                
+                ### 1. **Échantillonnage Principal** - POST `/echantillonnage/sample`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/sample`
+                
+                #### 📋 Payload Exhaustif (Tous champs)
+                
+                ```json
+                {
+                  "tables": [
+                    {
+                      "tableId": "table_1",
+                      "headers": ["Compte", "Libellé", "Montant", "Catégorie", "Date"],
+                      "rows": [
+                        ["101", "Compte A", "1000", "A", "2024-01-15"],
+                        ["102", "Compte B", "2500", "B", "2024-01-20"]
+                      ]
+                    }
+                  ],
+                  "targetTableId": "table_1",
+                  "method": "random",
+                  "sampleSize": 10,
+                  "interval": 5,
+                  "confidenceLevel": 0.95,
+                  "tolerableError": 0.05,
+                  "expectedError": 0.01,
+                  "populationValue": 100000,
+                  "monetaryColumn": "Montant",
+                  "stratifyColumn": "Catégorie",
+                  "fixedRecords": [0, 5, 10, 15]
+                }
+                ```
+                
+                #### 📝 Description des Champs
+                
+                | Champ | Type | Requis | Description |
+                |-------|------|--------|-------------|
+                | `tables` | Array<TableJsonData> | ✅ **OUI** | Tableaux de données à traiter |
+                | `tables[].tableId` | string | ✅ **OUI** | Identifiant unique du tableau |
+                | `tables[].headers` | Array<string> | ✅ **OUI** | En-têtes de colonnes |
+                | `tables[].rows` | Array<Array<string>> | ✅ **OUI** | Données (lignes × colonnes) |
+                | `targetTableId` | string | ✅ **OUI** | ID de la table à échantillonner |
+                | `method` | string | ✅ **OUI** | Méthode d'échantillonnage (voir ci-dessous) |
+                | `sampleSize` | integer | ❌ Non | Taille d'échantillon (calculée auto si null) |
+                | `interval` | integer | ❌ Non | Intervalle pour méthode "systematic" |
+                | `confidenceLevel` | float | ❌ Non | Niveau de confiance (défaut: 0.95) |
+                | `tolerableError` | float | ❌ Non | Erreur tolérable (défaut: 0.05) |
+                | `expectedError` | float | ❌ Non | Erreur attendue (défaut: 0.01) |
+                | `populationValue` | float | ❌ Non | Valeur totale population (pour MUS) |
+                | `monetaryColumn` | string | ❌ Non | Colonne montant (requis pour "monetary") |
+                | `stratifyColumn` | string | ❌ Non | Colonne stratification (requis pour "stratified") |
+                | `fixedRecords` | Array<integer> | ❌ Non | Indices enregistrements (requis pour "fixed") |
+                
+                ---
+                
+                ## 🎲 MÉTHODES D'ÉCHANTILLONNAGE
+                
+                ### **1. Aléatoire Simple** (`"random"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "random",
+                  "sampleSize": 10
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `sampleSize` (optionnel - calculé automatiquement si absent)
+                
+                ---
+                
+                ### **2. Systématique** (`"systematic"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "systematic",
+                  "interval": 5
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `interval` (optionnel) : Sélection tous les N enregistrements
+                - `sampleSize` (optionnel) : Si interval absent, calculé à partir de sampleSize
+                
+                ---
+                
+                ### **3. Monétaire (MUS)** (`"monetary"` ou `"mus"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "monetary",
+                  "monetaryColumn": "Montant",
+                  "sampleSize": 10,
+                  "populationValue": 100000
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `monetaryColumn` (**REQUIS**) : Colonne avec les montants
+                - `sampleSize` (**REQUIS**)
+                - `populationValue` (optionnel) : Valeur totale calculée auto si absent
+                
+                ---
+                
+                ### **4. Stratifié** (`"stratified"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant", "Catégorie"],
+                    "rows": [["101", "1000", "A"], ["102", "2500", "B"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "stratified",
+                  "stratifyColumn": "Catégorie",
+                  "sampleSize": 10
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `stratifyColumn` (**REQUIS**) : Colonne de stratification
+                - `sampleSize` (**REQUIS**)
+                
+                ---
+                
+                ### **5. Enregistrements Fixes** (`"fixed"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "fixed",
+                  "fixedRecords": [0, 5, 10, 15, 20]
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `fixedRecords` (**REQUIS**) : Array d'indices (0-based)
+                
+                ---
+                
+                ### **6. Avec Remise** (`"with_replacement"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "with_replacement",
+                  "sampleSize": 10
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `sampleSize` (**REQUIS**)
+                
+                ---
+                
+                ## 📐 Calcul de Taille d'Échantillon - POST `/echantillonnage/calculate-size`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/calculate-size`
+                
+                ### Payload Exhaustif
+                
+                ```json
+                {
+                  "populationSize": 1000,
+                  "confidenceLevel": 0.95,
+                  "tolerableError": 0.05,
+                  "expectedError": 0.01
+                }
+                ```
+                
+                ### Description des Champs
+                
+                | Champ | Type | Requis | Défaut | Description |
+                |-------|------|--------|--------|-------------|
+                | `populationSize` | integer | ✅ **OUI** | - | Taille de la population |
+                | `confidenceLevel` | float | ❌ Non | 0.95 | Niveau de confiance (90%, 95%, 99%) |
+                | `tolerableError` | float | ❌ Non | 0.05 | Erreur tolérable (5%) |
+                | `expectedError` | float | ❌ Non | 0.01 | Erreur attendue (1%) |
+                
+                ### Réponse
+                
+                ```json
+                {
+                  "success": true,
+                  "sampleSize": 87,
+                  "populationSize": 1000,
+                  "confidenceLevel": 0.95,
+                  "tolerableError": 0.05,
+                  "expectedError": 0.01,
+                  "formula": "n = (Z² × p × (1-p)) / E² ajusté pour N=1000",
+                  "message": "✅ Taille d'échantillon recommandée: 87 pour une population de 1000"
+                }
+                ```
+                
+                ---
+                
+                ## 🔍 Statut - GET `/echantillonnage/status`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/status`
+                
+                **Méthode:** GET (aucun payload)
+                
+                ### Réponse
+                
+                ```json
+                {
+                  "status": "ready",
+                  "methods_available": [
+                    "random",
+                    "systematic",
+                    "monetary",
+                    "stratified",
+                    "fixed",
+                    "with_replacement"
+                  ],
+                  "message": "Agent d'échantillonnage prêt"
+                }
+                ```
+                
+                ---
+                
+                ## 🧪 Test - POST `/echantillonnage/test`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/test`
+                
+                **Méthode:** POST (aucun payload requis)
+                
+                ### Réponse
+                
+                ```json
+                {
+                  "success": true,
+                  "tests": {
+                    "random": {
+                      "size": 3,
+                      "indices": [1, 5, 8]
+                    },
+                    "systematic": {
+                      "size": 4,
+                      "indices": [0, 3, 6, 9]
+                    },
+                    "mus": {
+                      "size": 4,
+                      "indices": [3, 6, 8, 9]
+                    },
+                    "stratified": {
+                      "size": 5,
+                      "categories": {"A": 2, "B": 2, "C": 1}
+                    }
+                  },
+                  "message": "Tests réussis"
+                }
+                ```
+                
+                ---
+                
+                ## 📊 RÉPONSE STANDARD (Échantillonnage)
+                
+                ```json
+                {
+                  "success": true,
+                  "originalTable": {
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Libellé", "Montant"],
+                    "rows": [
+                      ["101", "Compte A", "1000"],
+                      ["102", "Compte B", "2500"]
+                    ],
+                    "sampleSize": 100,
+                    "method": "original",
+                    "statistics": null
+                  },
+                  "sampleTable": {
+                    "tableId": "table_1_sample",
+                    "headers": ["Compte", "Libellé", "Montant"],
+                    "rows": [
+                      ["101", "Compte A", "1000"],
+                      ["105", "Compte E", "3000"]
+                    ],
+                    "sampleSize": 10,
+                    "method": "random",
+                    "statistics": {
+                      "population_size": 100,
+                      "sample_size": 10,
+                      "sampling_rate": 10.0,
+                      "population_total": 45000.0,
+                      "sample_total": 4000.0,
+                      "population_mean": 450.0,
+                      "sample_mean": 400.0,
+                      "population_std": 250.5,
+                      "sample_std": 220.3,
+                      "estimated_total": 40000.0
+                    }
+                  },
+                  "message": "✅ Échantillonnage random: 10 enregistrements sélectionnés sur 100",
+                  "statistics": {
+                    "population_size": 100,
+                    "sample_size": 10,
+                    "sampling_rate": 10.0
+                  }
+                }
+                ```
+                
+                ---
+                
+                ## 🔢 VALEURS PAR DÉFAUT
+                
+                | Paramètre | Valeur par Défaut | Notes |
+                |-----------|-------------------|-------|
+                | `confidenceLevel` | 0.95 | 95% (peut être 0.90, 0.95, 0.99) |
+                | `tolerableError` | 0.05 | 5% |
+                | `expectedError` | 0.01 | 1% |
+                | `interval` | 10 | Pour méthode "systematic" |
+                | `sampleSize` | Auto-calculé | Formule ISA si non fourni |
+                
+                ---
+                
+                ## ⚠️ CODES D'ERREUR
+                
+                | Code HTTP | Description |
+                |-----------|-------------|
+                | 200 | ✅ Succès |
+                | 400 | ❌ Paramètres invalides ou manquants |
+                | 404 | ❌ Table cible non trouvée |
+                | 500 | ❌ Erreur serveur interne |
+                
+                ---
+                
+                ## 💡 EXEMPLES D'UTILISATION (JavaScript)
+                
+                ### Exemple 1: Échantillonnage Aléatoire Simple
+                
+                ```javascript
+                const response = await fetch('http://localhost:5000/echantillonnage/sample', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    tables: [{
+                      tableId: 'balance_2024',
+                      headers: ['Compte', 'Libellé', 'Solde'],
+                      rows: [
+                        ['101', 'Caisse', '5000'],
+                        ['102', 'Banque', '25000']
+                      ]
+                    }],
+                    targetTableId: 'balance_2024',
+                    method: 'random',
+                    sampleSize: 50
+                  })
+                });
+                
+                const result = await response.json();
+                console.log(result.sampleTable);
+                ```
+                
+                ### Exemple 2: MUS (Monetary Unit Sampling)
+                
+                ```javascript
+                const response = await fetch('http://localhost:5000/echantillonnage/sample', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    tables: [{
+                      tableId: 'factures',
+                      headers: ['Numéro', 'Client', 'Montant'],
+                      rows: [
+                        ['F001', 'Client A', '1500'],
+                        ['F002', 'Client B', '8500']
+                      ]
+                    }],
+                    targetTableId: 'factures',
+                    method: 'monetary',
+                    monetaryColumn: 'Montant',
+                    sampleSize: 30,
+                    populationValue: 500000
+                  })
+                });
+                
+                const result = await response.json();
+                console.log(`Échantillon de ${result.sampleTable.sampleSize} factures`);
+                ```
+                
+                ### Exemple 3: Calculer Taille Optimale
+                
+                ```javascript
+                const response = await fetch('http://localhost:5000/echantillonnage/calculate-size', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    populationSize: 1500,
+                    confidenceLevel: 0.95,
+                    tolerableError: 0.05,
+                    expectedError: 0.01
+                  })
+                });
+                
+                const result = await response.json();
+                console.log(`Taille recommandée: ${result.sampleSize}`);
+                ```
+                
+                ---
+                
+                ## 📚 RÉFÉRENCE RAPIDE
+                
+                ### Correspondance Actions Menu.js → Endpoints
+                
+                | Action Menu | Endpoint | Paramètre `method` |
+                |-------------|----------|-------------------|
+                | Aléatoire simple | `/sample` | `"random"` |
+                | Systématique | `/sample` | `"systematic"` |
+                | Monétaire (MUS) | `/sample` | `"monetary"` |
+                | Stratifié | `/sample` | `"stratified"` |
+                | Enregistrements fixes | `/sample` | `"fixed"` |
+                | Avec remise | `/sample` | `"with_replacement"` |
+                | Calculer taille échantillon | `/calculate-size` | N/A |
+                
+                ---
+                
+                ## ✅ RÉSUMÉ URLS COMPLÈTES
+                
+                1. **Échantillonnage:** `http://localhost:5000/echantillonnage/sample` (POST)
+                2. **Calcul taille:** `http://localhost:5000/echantillonnage/calculate-size` (POST)
+                3. **Statut:** `http://localhost:5000/echantillonnage/status` (GET)
+                4. **Test:** `http://localhost:5000/echantillonnage/test` (POST)
+                
+                ---
+                
+                **Date:** 8 Juillet 2026  
+                **Version Backend:** 1.0.0  
+                **Auteur:** Agent Kiro - Développeur Senior React/Python
+                
+                ```
+                
+                - f
+            - Script de [Endpoint]
+                - Les fichiers python qui gere la section "Echantillonnage Audit" de menu.js en backend sont :
+                    - echantillonnage.py
+                    - main.py
+            - Logique de *Data analyst implementee*
+                - le user message active  une route dans claraApiService.ts . claraApiService.ts genere  une table unicolonne et uniligne avec entete “*Data analyst*”, lorsque le [user_message] contient “*Data analyst*”
+                - la feature “*Aléatoire simple*” dans le menu contextuel activé via menu.js  et la section qui s ouvre en principe avec le clic droit au dessus d’une table est egalement activé via les actions liees au *Case 50: Data analyst Aléatoire simple*:
+                - dans le fichier menu.js qui gere le menu contextuel du clic droit et dans le dossier public, nous avons ajoute la section "Echantillonnage Audit", nous avons ajouter des rubriques qui vont des appels api vers le backend python. Pour chaque action, trouve l url endpoint de l action en backend dans le script menu.js. Les actions : Aléatoire simple, Systématique, Monétaire (MUS), Stratifié, Enregistrements fixes, Calculer taille échantillon
+                - Nous aurons donc a copier le code de la feature “*Aléatoire simple*” de menu.js et l integrer dans les fonctions du case  *Case 50: Data analyst Aléatoire simple* de ClaraApiService.ts
+                - Ensuite, le menu contextuel s” ouvre pour choisir le fichier sur le bureau, le fichier selectionne est envoye vers le endpoint python *Aléatoire simple*:  qui existe deja : voir [Endpoint] pour la methode *Aléatoire simple*
+                - la methode *Aléatoire simple traite le fichier excel et*  est elabore par le back end et retourne en front end claraAPIservice.ts
+                - le front end fait le rendu en remplacant la table *Data analyst*  avec les tables *Data analyst*  elabores en back end
+                - Il faudra prendre en compte les  selecteur css  des table tables dans l application et la persistance des donnees
+                - Voir le script Data.js dans lequel nous avions deja etablis une procedure similaire a celle a integre dans *Case 50: Data analyst Aléatoire simple*  de ClaraApiService.ts
+                - Voir egalement le case 21 : Lead balance qui utilise une procedure similaire dans ClaraApiService.ts. En cas de probleme , voir la documentation qui a ete faite pour regler les problemes dans le dossier “Doc_Lead_Balance” pour le case 21
+            - Exemple de [user_message]
+                - [Command] = Data analyst
+                - [Méthode]   = **Aléatoire simple**
+                - [Colonne cible] = Montant
+                - [Colonne base] =
+                - [Nb lignes] =
+            - 
+        - Script lies
+            - Voir EchantillonnageAutoTrigger.js dans le dossier Public et le sous dossier scripts
+            - Voir le Case 50 dans ClaraApiService.ts
+        
+        ---
+        
+        - [Contexte de base]
+            - Nous avons un front end et un back end python dans notre application. Le back end est gere par mini conda et se trouve dans le dossier py_backend
+            - 
+            - Nous avons  la feature “Aléatoire simple” dans le menu demarrer  qui permet d’envoyer la requete ci dessous dans le fichier fichier claraApiService.ts
+                - [Command] = Data analyst
+                - [Méthode]   = **Aléatoire simple**
+                - [Colonne cible] = Montant
+                - [Colonne base] =
+                - [Nb lignes] =
+            - Instructions de [switch router]
+                - Case 50
+                    - Case 50
+                        - Condition sur user_message
+                            - user_message contient  “Data analyst”  et  “Aléatoire simple“
+                        - Endpoint n8n url
+                            - private n8n Endpoint = "http://localhost:5000/echantillonnage/sample”
+            - claraApiService.ts fait ensuite le routing vers le case 50 du switch router vers le endpoint http://localhost:5000/echantillonnage/sample
+            - le case 50 du switch router est activé lorsque le message envoye via le chat contient contient  “Data analyst”  et  “Aléatoire simple“
+        - [Integration premiere methode  analyse de données]
+            - [Contexte]
+                - Dans le fichier menu.js de notre application qui gere le menu contextuel du clic droit et dans le dossier public, nous avons ajoute la section "Echantillonnage Audit", nous avons ajouter des rubriques qui vont des appels api vers le backend python
+                - Tu trouveras dans [Endpoint] les informations sur chaque action
+                - Les [Méthode] de "Echantillonnage Audit" activées du front end vers le backend python sont : Aléatoire simple. Voir l’architecture dans le fichier DOCUMENTATION_ECHANTILLONNAGE_AUDIT_COMPLETE.md dans le dossier “Doc echantillonnage audit”
+                - Les [Méthode]  de "Echantillonnage Audit"  qui ne sont pas encore activées du front end vers le backend python sont : Systématique, Monétaire (MUS), Stratifié, Enregistrements fixes, Calculer taille échantillon
+            - [Objectif]
+                - Refaire la modelisation en front end, de l’analyse des données en back end python
+            
+            - [Endpoint]
+                
+                ```markdown
+                # 📊 Documentation Complète - Échantillonnage Audit
+                
+                **Serveur Backend:** `http://localhost:5000`  
+                **Préfixe API:** `/echantillonnage`
+                
+                ---
+                
+                ## 🎯 ENDPOINTS DISPONIBLES
+                
+                ### 1. **Échantillonnage Principal** - POST `/echantillonnage/sample`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/sample`
+                
+                #### 📋 Payload Exhaustif (Tous champs)
+                
+                ```json
+                {
+                  "tables": [
+                    {
+                      "tableId": "table_1",
+                      "headers": ["Compte", "Libellé", "Montant", "Catégorie", "Date"],
+                      "rows": [
+                        ["101", "Compte A", "1000", "A", "2024-01-15"],
+                        ["102", "Compte B", "2500", "B", "2024-01-20"]
+                      ]
+                    }
+                  ],
+                  "targetTableId": "table_1",
+                  "method": "random",
+                  "sampleSize": 10,
+                  "interval": 5,
+                  "confidenceLevel": 0.95,
+                  "tolerableError": 0.05,
+                  "expectedError": 0.01,
+                  "populationValue": 100000,
+                  "monetaryColumn": "Montant",
+                  "stratifyColumn": "Catégorie",
+                  "fixedRecords": [0, 5, 10, 15]
+                }
+                ```
+                
+                #### 📝 Description des Champs
+                
+                | Champ | Type | Requis | Description |
+                |-------|------|--------|-------------|
+                | `tables` | Array<TableJsonData> | ✅ **OUI** | Tableaux de données à traiter |
+                | `tables[].tableId` | string | ✅ **OUI** | Identifiant unique du tableau |
+                | `tables[].headers` | Array<string> | ✅ **OUI** | En-têtes de colonnes |
+                | `tables[].rows` | Array<Array<string>> | ✅ **OUI** | Données (lignes × colonnes) |
+                | `targetTableId` | string | ✅ **OUI** | ID de la table à échantillonner |
+                | `method` | string | ✅ **OUI** | Méthode d'échantillonnage (voir ci-dessous) |
+                | `sampleSize` | integer | ❌ Non | Taille d'échantillon (calculée auto si null) |
+                | `interval` | integer | ❌ Non | Intervalle pour méthode "systematic" |
+                | `confidenceLevel` | float | ❌ Non | Niveau de confiance (défaut: 0.95) |
+                | `tolerableError` | float | ❌ Non | Erreur tolérable (défaut: 0.05) |
+                | `expectedError` | float | ❌ Non | Erreur attendue (défaut: 0.01) |
+                | `populationValue` | float | ❌ Non | Valeur totale population (pour MUS) |
+                | `monetaryColumn` | string | ❌ Non | Colonne montant (requis pour "monetary") |
+                | `stratifyColumn` | string | ❌ Non | Colonne stratification (requis pour "stratified") |
+                | `fixedRecords` | Array<integer> | ❌ Non | Indices enregistrements (requis pour "fixed") |
+                
+                ---
+                
+                ## 🎲 MÉTHODES D'ÉCHANTILLONNAGE
+                
+                ### **1. Aléatoire Simple** (`"random"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "random",
+                  "sampleSize": 10
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `sampleSize` (optionnel - calculé automatiquement si absent)
+                
+                ---
+                
+                ### **2. Systématique** (`"systematic"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "systematic",
+                  "interval": 5
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `interval` (optionnel) : Sélection tous les N enregistrements
+                - `sampleSize` (optionnel) : Si interval absent, calculé à partir de sampleSize
+                
+                ---
+                
+                ### **3. Monétaire (MUS)** (`"monetary"` ou `"mus"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "monetary",
+                  "monetaryColumn": "Montant",
+                  "sampleSize": 10,
+                  "populationValue": 100000
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `monetaryColumn` (**REQUIS**) : Colonne avec les montants
+                - `sampleSize` (**REQUIS**)
+                - `populationValue` (optionnel) : Valeur totale calculée auto si absent
+                
+                ---
+                
+                ### **4. Stratifié** (`"stratified"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant", "Catégorie"],
+                    "rows": [["101", "1000", "A"], ["102", "2500", "B"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "stratified",
+                  "stratifyColumn": "Catégorie",
+                  "sampleSize": 10
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `stratifyColumn` (**REQUIS**) : Colonne de stratification
+                - `sampleSize` (**REQUIS**)
+                
+                ---
+                
+                ### **5. Enregistrements Fixes** (`"fixed"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "fixed",
+                  "fixedRecords": [0, 5, 10, 15, 20]
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `fixedRecords` (**REQUIS**) : Array d'indices (0-based)
+                
+                ---
+                
+                ### **6. Avec Remise** (`"with_replacement"`)
+                
+                **Payload Minimal:**
+                ```json
+                {
+                  "tables": [{
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Montant"],
+                    "rows": [["101", "1000"], ["102", "2500"]]
+                  }],
+                  "targetTableId": "table_1",
+                  "method": "with_replacement",
+                  "sampleSize": 10
+                }
+                ```
+                
+                **Paramètres Utilisés:**
+                - `sampleSize` (**REQUIS**)
+                
+                ---
+                
+                ## 📐 Calcul de Taille d'Échantillon - POST `/echantillonnage/calculate-size`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/calculate-size`
+                
+                ### Payload Exhaustif
+                
+                ```json
+                {
+                  "populationSize": 1000,
+                  "confidenceLevel": 0.95,
+                  "tolerableError": 0.05,
+                  "expectedError": 0.01
+                }
+                ```
+                
+                ### Description des Champs
+                
+                | Champ | Type | Requis | Défaut | Description |
+                |-------|------|--------|--------|-------------|
+                | `populationSize` | integer | ✅ **OUI** | - | Taille de la population |
+                | `confidenceLevel` | float | ❌ Non | 0.95 | Niveau de confiance (90%, 95%, 99%) |
+                | `tolerableError` | float | ❌ Non | 0.05 | Erreur tolérable (5%) |
+                | `expectedError` | float | ❌ Non | 0.01 | Erreur attendue (1%) |
+                
+                ### Réponse
+                
+                ```json
+                {
+                  "success": true,
+                  "sampleSize": 87,
+                  "populationSize": 1000,
+                  "confidenceLevel": 0.95,
+                  "tolerableError": 0.05,
+                  "expectedError": 0.01,
+                  "formula": "n = (Z² × p × (1-p)) / E² ajusté pour N=1000",
+                  "message": "✅ Taille d'échantillon recommandée: 87 pour une population de 1000"
+                }
+                ```
+                
+                ---
+                
+                ## 🔍 Statut - GET `/echantillonnage/status`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/status`
+                
+                **Méthode:** GET (aucun payload)
+                
+                ### Réponse
+                
+                ```json
+                {
+                  "status": "ready",
+                  "methods_available": [
+                    "random",
+                    "systematic",
+                    "monetary",
+                    "stratified",
+                    "fixed",
+                    "with_replacement"
+                  ],
+                  "message": "Agent d'échantillonnage prêt"
+                }
+                ```
+                
+                ---
+                
+                ## 🧪 Test - POST `/echantillonnage/test`
+                
+                **URL Complète:** `http://localhost:5000/echantillonnage/test`
+                
+                **Méthode:** POST (aucun payload requis)
+                
+                ### Réponse
+                
+                ```json
+                {
+                  "success": true,
+                  "tests": {
+                    "random": {
+                      "size": 3,
+                      "indices": [1, 5, 8]
+                    },
+                    "systematic": {
+                      "size": 4,
+                      "indices": [0, 3, 6, 9]
+                    },
+                    "mus": {
+                      "size": 4,
+                      "indices": [3, 6, 8, 9]
+                    },
+                    "stratified": {
+                      "size": 5,
+                      "categories": {"A": 2, "B": 2, "C": 1}
+                    }
+                  },
+                  "message": "Tests réussis"
+                }
+                ```
+                
+                ---
+                
+                ## 📊 RÉPONSE STANDARD (Échantillonnage)
+                
+                ```json
+                {
+                  "success": true,
+                  "originalTable": {
+                    "tableId": "table_1",
+                    "headers": ["Compte", "Libellé", "Montant"],
+                    "rows": [
+                      ["101", "Compte A", "1000"],
+                      ["102", "Compte B", "2500"]
+                    ],
+                    "sampleSize": 100,
+                    "method": "original",
+                    "statistics": null
+                  },
+                  "sampleTable": {
+                    "tableId": "table_1_sample",
+                    "headers": ["Compte", "Libellé", "Montant"],
+                    "rows": [
+                      ["101", "Compte A", "1000"],
+                      ["105", "Compte E", "3000"]
+                    ],
+                    "sampleSize": 10,
+                    "method": "random",
+                    "statistics": {
+                      "population_size": 100,
+                      "sample_size": 10,
+                      "sampling_rate": 10.0,
+                      "population_total": 45000.0,
+                      "sample_total": 4000.0,
+                      "population_mean": 450.0,
+                      "sample_mean": 400.0,
+                      "population_std": 250.5,
+                      "sample_std": 220.3,
+                      "estimated_total": 40000.0
+                    }
+                  },
+                  "message": "✅ Échantillonnage random: 10 enregistrements sélectionnés sur 100",
+                  "statistics": {
+                    "population_size": 100,
+                    "sample_size": 10,
+                    "sampling_rate": 10.0
+                  }
+                }
+                ```
+                
+                ---
+                
+                ## 🔢 VALEURS PAR DÉFAUT
+                
+                | Paramètre | Valeur par Défaut | Notes |
+                |-----------|-------------------|-------|
+                | `confidenceLevel` | 0.95 | 95% (peut être 0.90, 0.95, 0.99) |
+                | `tolerableError` | 0.05 | 5% |
+                | `expectedError` | 0.01 | 1% |
+                | `interval` | 10 | Pour méthode "systematic" |
+                | `sampleSize` | Auto-calculé | Formule ISA si non fourni |
+                
+                ---
+                
+                ## ⚠️ CODES D'ERREUR
+                
+                | Code HTTP | Description |
+                |-----------|-------------|
+                | 200 | ✅ Succès |
+                | 400 | ❌ Paramètres invalides ou manquants |
+                | 404 | ❌ Table cible non trouvée |
+                | 500 | ❌ Erreur serveur interne |
+                
+                ---
+                
+                ## 💡 EXEMPLES D'UTILISATION (JavaScript)
+                
+                ### Exemple 1: Échantillonnage Aléatoire Simple
+                
+                ```javascript
+                const response = await fetch('http://localhost:5000/echantillonnage/sample', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    tables: [{
+                      tableId: 'balance_2024',
+                      headers: ['Compte', 'Libellé', 'Solde'],
+                      rows: [
+                        ['101', 'Caisse', '5000'],
+                        ['102', 'Banque', '25000']
+                      ]
+                    }],
+                    targetTableId: 'balance_2024',
+                    method: 'random',
+                    sampleSize: 50
+                  })
+                });
+                
+                const result = await response.json();
+                console.log(result.sampleTable);
+                ```
+                
+                ### Exemple 2: MUS (Monetary Unit Sampling)
+                
+                ```javascript
+                const response = await fetch('http://localhost:5000/echantillonnage/sample', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    tables: [{
+                      tableId: 'factures',
+                      headers: ['Numéro', 'Client', 'Montant'],
+                      rows: [
+                        ['F001', 'Client A', '1500'],
+                        ['F002', 'Client B', '8500']
+                      ]
+                    }],
+                    targetTableId: 'factures',
+                    method: 'monetary',
+                    monetaryColumn: 'Montant',
+                    sampleSize: 30,
+                    populationValue: 500000
+                  })
+                });
+                
+                const result = await response.json();
+                console.log(`Échantillon de ${result.sampleTable.sampleSize} factures`);
+                ```
+                
+                ### Exemple 3: Calculer Taille Optimale
+                
+                ```javascript
+                const response = await fetch('http://localhost:5000/echantillonnage/calculate-size', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    populationSize: 1500,
+                    confidenceLevel: 0.95,
+                    tolerableError: 0.05,
+                    expectedError: 0.01
+                  })
+                });
+                
+                const result = await response.json();
+                console.log(`Taille recommandée: ${result.sampleSize}`);
+                ```
+                
+                ---
+                
+                ## 📚 RÉFÉRENCE RAPIDE
+                
+                ### Correspondance Actions Menu.js → Endpoints
+                
+                | Action Menu | Endpoint | Paramètre `method` |
+                |-------------|----------|-------------------|
+                | Aléatoire simple | `/sample` | `"random"` |
+                | Systématique | `/sample` | `"systematic"` |
+                | Monétaire (MUS) | `/sample` | `"monetary"` |
+                | Stratifié | `/sample` | `"stratified"` |
+                | Enregistrements fixes | `/sample` | `"fixed"` |
+                | Avec remise | `/sample` | `"with_replacement"` |
+                | Calculer taille échantillon | `/calculate-size` | N/A |
+                
+                ---
+                
+                ## ✅ RÉSUMÉ URLS COMPLÈTES
+                
+                1. **Échantillonnage:** `http://localhost:5000/echantillonnage/sample` (POST)
+                2. **Calcul taille:** `http://localhost:5000/echantillonnage/calculate-size` (POST)
+                3. **Statut:** `http://localhost:5000/echantillonnage/status` (GET)
+                4. **Test:** `http://localhost:5000/echantillonnage/test` (POST)
+                
+                ---
+                
+                **Date:** 8 Juillet 2026  
+                **Version Backend:** 1.0.0  
+                **Auteur:** Agent Kiro - Développeur Senior React/Python
+                
+                ```
+                
+                - f
+            
+            - [Méthode]
+                - Description de [Méthode]
+                    - Les méthodes d’echantillonnage des tests d’audit que nous avons integre dans le fichier echantillonnage.py .Le back end est gere par mini conda et se trouve dans le dossier py_backend
+                    - Les specificite de l endpoint de chaque [Méthode] sont dans [Endpoint]
+                - Liste des [Méthode]
+                    - Aléatoire simple, Systématique, Monétaire (MUS), Stratifié, Enregistrements fixes, Calculer taille échantillon
+            - Dossier “Doc echantillonnage audit”
+                - Le dossier “Doc echantillonnage audit” est situe dans le dossier “py_backend”
+                - Le dossier contient le fichier DOCUMENTATION_ECHANTILLONNAGE_AUDIT_COMPLETE.md : ce fichier presente l’architecture mise en place pour la [Méthode] “ Aléatoire simple” entre le front end et le backend. Les autres
+                - Les autres  [Méthode] doivent suivre la meme architecture
+            - [Modifications]
+                - [Prealable]
+                    - Les modifications sont destinées aux [Méthode] qui sont activees, et celles qui ne le sont pas encore ;
+                - [Probleme]
+                    - Nous ne sommes pas satisfait de la modelisation en front end des [Méthode] liées à l’analyse des données et aux echantiollonnages
+                    - Les tables ne sont pas correctement structuree et organisees
+                    - Voir les captures images en pieces jointes voir capture C1 et C2 . Nous proposons les modifications ci-apres
+                - [Modifications 0]
+                    - L’affichage en front end de l’analyse des données doit apparaitre dans un menu accordeon, avec une section pour chaque table et statistiques
+                    - Le menu accordeon doit avoir une page de couverture, voir capture D1 en piece jointe
+                    - C’est le menu accordeon en lien avec le composant react CiaAccordionRenderer.tsx pour les cours CIA Exam. Le composant est situe dans un sous dossier Clara_Components du dossier SRC, voir capture D1 en piece jointe
+                - [Modifications 1]
+                    - Les statistiques sur l’analyse de données doivent figurer dans la section intitulée “Statistiques”
+                    - la section doit etre en premiere position
+                - [Modifications 2]
+                    - Une section et une table pour les données intégrales des données envoyees vers le backend python de l’analyse des données
+                    - la section doit etre intitulee “Données source“
+                    - La section doit etre en Troisieme position
+                - [Modifications 3]
+                    - Une section et une table pour les données resultant des [Méthode] apres le traitement en backend par les script dans echantillonnage.py dans le le dossier py_backend envoyees vers le backend python de l’analyse des données
+                    - la section doit etre intitulee “Méthode analyse de données : [Méthode] “, le titre doit comporter le nom reel de la methode d’analyse de données
+                    - Une table qui retourne la sélection
+                    - La section doit etre en Quatrieme position
+                    - 
+                - [Modifications 4]
+                    - Une section intitulée “Description “qui retourne les infos de base sur la méthode echantillonge et sa signification
+                    - La section doit etre en seconde position
+            - Mettre en oeuvre [Modifications] en tenant compte de [Information de base], [Contexte], [Endpoint], [Méthode] ,   Dossier “Doc echantillonnage audit”
+            - Resultat
+                - MEMO_ARCHITECTURE_ACCORDEON_ANALYSE.md est  un memo dans le Dossier “Doc echantillonnage audit” sur la modelisation de l'analyse de données  et l architecture du menu accordeon qui retourne les table de l’analyse de données du backend en front end
+        - [Integration des autres methode d’echantillonnage]
+            - [Contexte]
+                - Dans le fichier menu.js de notre application qui gere le menu contextuel du clic droit et dans le dossier public, nous avons ajoute la section "Echantillonnage Audit", nous avons ajouter des rubriques qui vont des appels api vers le backend python
+                - Tu trouveras dans [Endpoint] les informations sur chaque action
+                - Les [Méthode] de "Echantillonnage Audit" activées du front end vers le backend python sont : Aléatoire simple. Voir l’architecture dans le fichier DOCUMENTATION_ECHANTILLONNAGE_AUDIT_COMPLETE.md dans le dossier “Doc echantillonnage audit”
+                - Les [Méthode]  de "Echantillonnage Audit"  qui ne sont pas encore activées du front end vers le backend python sont : Systématique, Monétaire (MUS), Stratifié, Enregistrements fixes, Calculer taille échantillon
+            - Dossier “Doc echantillonnage audit”
+                - Le dossier “Doc echantillonnage audit” est situe dans le dossier “py_backend”
+                - Le dossier contient le fichier DOCUMENTATION_ECHANTILLONNAGE_AUDIT_COMPLETE.md : ce fichier presente l’architecture mise en place pour la [Méthode] “ Aléatoire simple” entre le front end et le backend. Les autres
+                - MEMO_ARCHITECTURE_ACCORDEON_ANALYSE.md est  un memo dans le Dossier “Doc echantillonnage audit” sur la modelisation de l'analyse de données  et l architecture du menu accordeon qui retourne les table de l’analyse de données du backend en front end. Les tables et les statistiques  s ‘affichent dans un menu accodeon
+                - 00_MEMO_ARCHITECTURE_ECHANTILLONNAGE_AUDIT_10_JUILLET_2026.md : ce fichier presente l’architecture mise en place pour les autres  [Méthode] Aléatoire simple, Systématique, Monétaire (MUS), Stratifié, Enregistrements fixes, Calculer taille échantillon
+                - ce memo presente les corrections pour les methodes ci dessous : 00_MEMO_CORRECTION_BOGUES_ECHANTILLONNAGE_MUS_STRATIFIE.md
+                    - Monétaire (MUS)
+                        - Le traitement est executé et affiche une erreur dans la table destiné a accueillir le menu accordeon
+                        - l erreur XYZ s’affiche “ Erreur montant “, voir capture ecran en piece jointe .
+                        - Le fichier de test est dans le sous dossier “Doc echantillonnage audit” dans le dossier py_backend : test_echantillonnage_monetaire_mus_40_lignes.xlsx
+                    - Stratifié
+                        - Le traitement est executé et affiche une erreur dans la table destiné a accueillir le menu accordeon
+                        - l erreur XYZ s’affiche “ Erreur montant “, voir capture ecran en piece jointe .
+                        - Le fichier de test est dans le sous dossier “Doc echantillonnage audit” dans le dossier py_backend :  test_echantillonnage_stratifie_40_lignes.xlsx
+                - Les autres  [Méthode] doivent suivre la meme architecture
+            - Switch router du [Front end]
+                - Toute les [Méthode] font le routing vers le case “Case 50 : Data analyst”
+            - Switch router du [Backend]
+                - Aléatoire simple
+                    - [user_message]
+                        - 
+                        - [Command] = Data analyst
+                        - [Méthode] = Aléatoire simple
+                        - [Colonne cible] = Montant
+                        - [Colonne base] =
+                        - [Nb lignes] =
+                    - [Condition sur user_message]
+                        - user_message contient  “Data analyst”  et  “Aléatoire simple“
+                    - Endpoint backend python
+                        - http://localhost:5000/echantillonnage/sample
+                    - [Script] de Backend
+                        - echantillonnage.py dans le le dossier py_backend
+                - Systématique
+                    - [user_message]
+                        - 
+                        - [Command] = Data analyst
+                        - [Méthode] = Systématique
+                        - [Colonne cible] = Montant
+                        - [Colonne base] =
+                        - [Nb lignes] =
+                    - [Condition sur user_message]
+                        - user_message contient  “Data analyst”  et  “Systématique“
+                    - Endpoint backend python
+                        - http://localhost:5000/echantillonnage/sample
+                    - [Script] de Backend
+                        - echantillonnage.py dans le le dossier py_backend
+                    - 
+                - Monétaire (MUS)
+                    - [user_message]
+                        - 
+                        - [Command] = Data analyst
+                        - [Méthode] = Monétaire (MUS)
+                        - [Colonne cible] = Montant
+                        - [Colonne base] =
+                        - [Nb lignes] =
+                    - [Condition sur user_message]
+                        - user_message contient  “Data analyst”  et  “Monétaire (MUS)“
+                    - Endpoint backend python
+                        - http://localhost:5000/echantillonnage/sample
+                    - [Script] de Backend
+                        - echantillonnage.py dans le le dossier py_backend
+                    - .
+                - Enregistrements fixes
+                    - [user_message]
+                        - 
+                        - [Command] = Data analyst
+                        - [Méthode] = Enregistrements fixes
+                        - [Colonne cible] = Montant
+                        - [Colonne base] =
+                        - [Nb lignes] =
+                    - [Condition sur user_message]
+                        - user_message contient  “Data analyst”  et  “Enregistrements fixes“
+                    - Endpoint backend python
+                        - http://localhost:5000/echantillonnage/sample
+                    - [Script] de Backend
+                        - echantillonnage.py dans le le dossier py_backend
+                    - .
+                - Stratifié
+                    - [user_message]
+                        - 
+                        - [Command] = Data analyst
+                        - [Méthode] = Stratifié
+                        - [Colonne cible] = Montant
+                        - [Colonne base] =
+                        - [Nb lignes] =
+                    - [Condition sur user_message]
+                        - user_message contient  “Data analyst”  et  “Stratifié“
+                    - Endpoint backend python
+                        - http://localhost:5000/echantillonnage/sample
+                    - [Script] de Backend
+                        - echantillonnage.py dans le le dossier py_backend
+                    - .
+                - Calculer taille échantillon
+                    - [user_message]
+                        - 
+                        - [Command] = Data analyst
+                        - [Méthode] = Calculer taille échantillon
+                        - [Colonne cible] = Montant
+                        - [Colonne base] =
+                        - [Nb lignes] =
+                    - [Condition sur user_message]
+                        - user_message contient  “Data analyst”  et  “Calculer taille échantillon“
+                    - Endpoint backend python
+                        - http://localhost:5000/echantillonnage/sample
+                    - [Script] de Backend
+                        - echantillonnage.py dans le le dossier py_backend
+                    - .
+            - [Modifications]
+                - [Modifications 1]
+                    - La condition pour le routing dans claraverse.tsx vers le “Case 50 : Data analyst” doit dependre uniquement d’une seule variable dans [User_message] au lieu de deux
+                    - Condition précedente sur user_message
+                        - user_message contient  “Data analyst”  et  “Aléatoire simple“
+                    - Condition actualisee sur user_message
+                        - user_message contient  “Data analyst”
+                - [Modifications 2]
+                    - Activer le workflow entre le front end et le backend pour les autres [Méthode]  de "Echantillonnage Audit"  qui ne sont pas encore activées du front end vers le backend python sont : Systématique, Monétaire (MUS), Stratifié, Enregistrements fixes, Calculer taille échantillon
+                    - consulter Dossier “Doc echantillonnage audit”, Switch router du [Backend]
+            - Mettre en oeuvre [Modifications] en tenant compte de [Information de base], [Contexte], [Endpoint], [Méthode] , Switch router du [Front end], Switch router du [Backend], Dossier “Doc echantillonnage audit”
+            - Resultat
+                - 00_MEMO_ARCHITECTURE_ECHANTILLONNAGE_AUDIT_10_JUILLET_2026.md
+- [Contexte de tache]
+    - Dans le menu contextuel du bouton menu demarrer, il existe le logiciel “Data analyst” avec plusieurs feature et actions liees :
+        - Aléatoire simple
+        - Systématique
+        - Monétaire (MUS)
+        - Stratifié
+        - Enregistrements fixes
+        - Calculer taille échantillon
+    - Nous souhaitons remplacer le backend python des action lie a  chaque feature  par du script de librairies javascript front end deja installée
+    - les script en lien avec cette action en front end sont [ClaraApiService.ts ] et  [EchantillonnageAutoTrigger]
+- [Tache] Integration EchantillonnageAutoTrigger
+    - Modifiers les scripts backend de [EchantillonnageAutoTrigger]] qui utilisent des librairies et fonctions python, par des script et fonctions de librairies javascript déja installées, en tenant compte de [py_backend], [ClaraApiService.ts]
+- jg

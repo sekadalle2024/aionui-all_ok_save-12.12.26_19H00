@@ -1,0 +1,42 @@
+# FastAPI et serveur
+fastapi==0.115.0
+uvicorn==0.32.0
+httptools>=0.5.0
+python-multipart==0.0.12
+
+# PDF
+PyPDF2==3.0.1
+
+# Word Export
+python-docx>=1.1.0
+
+# Validation - Version compatible Python 3.13 (wheel pré-compilé disponible)
+pydantic>=2.6.4
+
+# Configuration
+python-dotenv==1.0.1
+
+# Data Analysis (Pandas API - Case 10)
+pandas>=2.0.0
+numpy>=1.24.0
+openpyxl>=3.1.0
+xlrd>=2.0.1
+
+# HTML Parsing (Agent Pandas)
+beautifulsoup4>=4.12.0
+
+# LangChain et Agent Pandas (optionnel - pour utilisation LLM avancée)
+# langchain>=0.1.0
+# langchain-experimental>=0.0.47
+# langchain-google-genai>=1.0.0
+# google-generativeai>=0.8.0
+
+# Speech to Text (optionnel - peut être commenté si non utilisé)
+# faster-whisper==1.0.3
+
+# Text to Speech (optionnel - peut être commenté si non utilisé)
+# gtts==2.5.4
+# pyttsx3==2.98
+
+# LightRAG (optionnel - peut être commenté si non utilisé)
+# lightrag==0.1.0
